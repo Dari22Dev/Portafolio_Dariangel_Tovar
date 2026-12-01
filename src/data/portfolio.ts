@@ -18,12 +18,16 @@ export interface StackGroup {
   id: TechCategory;
   title: string;
   subtitle: string;
-  tone: "blush" | "matcha" | "cream" | "lavender";
   items: string[];
 }
 
 export type ProjectVisualType = "math" | "tickets" | "social" | "news" | "bakery";
 export type ProjectStatus = "completed" | "in-progress";
+
+export interface ProjectScreenshot {
+  src: string;
+  caption: string;
+}
 
 export interface ProjectItem {
   number: string;
@@ -31,6 +35,7 @@ export interface ProjectItem {
   name: string;
   shortName: string;
   category: string;
+  platform?: "web" | "mobile";
   status: ProjectStatus;
   role: string;
   year: string;
@@ -42,6 +47,8 @@ export interface ProjectItem {
   accentColor: string;
   mark: string;
   visualType: ProjectVisualType;
+  iconImage?: string;
+  screenshots?: ProjectScreenshot[];
   liveUrl?: string;
   repoUrl?: string;
   previewImage?: string;
@@ -49,10 +56,10 @@ export interface ProjectItem {
 
 export interface CapabilityItem {
   id: "uiux" | "fullstack" | "data";
+  index: string;
   title: string;
   description: string;
   tags: string[];
-  tone: "blush" | "matcha" | "cream";
 }
 
 export interface EducationMilestone {
@@ -180,63 +187,80 @@ export const TECHNOLOGIES: TechnologyItem[] = [
     customSvg: "java",
     position: { x: 5, y: 3 },
   },
+  {
+    name: "Kotlin",
+    color: "#7F52FF",
+    category: "backend",
+    path: "M24 24H0V0h24L12 12Z",
+    position: { x: 1, y: 4 },
+  },
+  {
+    name: "Gradle",
+    color: "#02303A",
+    category: "tools",
+    path: "M19.865 5.109a3.128 3.128 0 0 0-3.116 2.861c-.787-.145-1.663-.217-2.616-.217-4.086 0-7.246 1.716-8.445 4.213-.515-.202-1.106-.306-1.745-.306-1.883 0-3.36 1.15-3.831 2.752a.486.486 0 0 0 .466.625h2.297c.235 0 .437-.166.482-.397.163-.832.87-1.41 1.727-1.41.588 0 1.108.285 1.434.725a5.54 5.54 0 0 0-.29 1.773v3.084c0 .317.257.574.574.574h2.548a.574.574 0 0 0 .574-.574v-1.756h4.244v1.756c0 .317.257.574.574.574h2.548a.574.574 0 0 0 .574-.574v-4.294c.726-.603 1.242-1.43 1.456-2.375h.545a3.133 3.133 0 0 0 3.13-3.13 3.133 3.133 0 0 0-3.13-3.104zm0 4.696a1.565 1.565 0 1 1 0-3.13 1.565 1.565 0 0 1 0 3.13z",
+    position: { x: 4, y: 4 },
+  },
+  {
+    name: "Android",
+    color: "#3DDC84",
+    category: "backend",
+    path: "M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4483-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4483.9993.9993 0 .5511-.4483.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396",
+    position: { x: 8, y: 4 },
+  },
 ];
 
 export const STACK_GROUPS: StackGroup[] = [
   {
     id: "frontend",
-    title: "Frontend & UI",
+    title: "Frontend y UI",
     subtitle: "Interfaces accesibles, responsivas y con detalle visual",
-    tone: "blush",
-    items: ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS", "HTML & CSS"],
+    items: ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS", "HTML", "CSS"],
   },
   {
     id: "backend",
-    title: "Backend & Lógica",
-    subtitle: "APIs ordenadas, lógica de negocio y algoritmos",
-    tone: "matcha",
-    items: ["Node.js", "PHP", "Python", "Java", "C / C++"],
+    title: "Backend y Móvil",
+    subtitle: "APIs ordenadas, lógica de negocio y apps Android",
+    items: ["Kotlin", "Android", "Node.js", "PHP", "Python", "Java", "C / C++"],
   },
   {
     id: "database",
-    title: "Datos & Cloud",
-    subtitle: "Modelado relacional, autenticación y persistencia",
-    tone: "cream",
-    items: ["PostgreSQL", "Supabase"],
+    title: "Datos y Cloud",
+    subtitle: "Modelado relacional, persistencia local y en la nube",
+    items: ["PostgreSQL", "Supabase", "SQLite / Room"],
   },
   {
     id: "tools",
-    title: "Diseño & Flujo",
-    subtitle: "Control de versiones, despliegue y prototipado",
-    tone: "lavender",
-    items: ["Git & GitHub", "Vercel", "Figma"],
+    title: "Diseño y Herramientas",
+    subtitle: "Compilación, control de versiones, despliegue y prototipado",
+    items: ["Gradle", "Git", "GitHub", "Vercel", "Figma"],
   },
 ];
 
 export const CAPABILITIES: CapabilityItem[] = [
   {
     id: "uiux",
-    title: "Interfaces & UI/UX",
+    index: "01",
+    title: "Interfaces y UI/UX",
     description:
       "Diseño pantallas claras, consistentes y fáciles de recorrer, cuidando la jerarquía visual, el contraste y los pequeños detalles interactivos.",
     tags: ["Diseño responsivo", "Componentes reutilizables", "Accesibilidad"],
-    tone: "blush",
   },
   {
     id: "fullstack",
+    index: "02",
     title: "Desarrollo Full Stack",
     description:
-      "Conecto la interfaz con la lógica del servidor y las reglas de negocio para construir aplicaciones web completas, ordenadas y mantenibles.",
-    tags: ["React / Next.js", "APIs REST", "Validación y estados"],
-    tone: "matcha",
+      "Conecto la interfaz con la lógica del servidor y las reglas de negocio para construir aplicaciones web y móviles ordenadas y mantenibles.",
+    tags: ["React / Next.js", "Kotlin / Android", "APIs REST"],
   },
   {
     id: "data",
-    title: "Datos & Arquitectura",
+    index: "03",
+    title: "Datos y Arquitectura",
     description:
       "Estructuro bases de datos relacionales, autenticación y modelos de información claros para que cada flujo funcione con confiabilidad.",
     tags: ["PostgreSQL", "Supabase", "Modelado relacional"],
-    tone: "cream",
   },
 ];
 
@@ -247,6 +271,7 @@ export const PROJECTS: ProjectItem[] = [
     name: "Calculadora de Programación Lineal",
     shortName: "Prog. Lineal",
     category: "Algoritmos · Web app",
+    platform: "web",
     status: "completed",
     role: "Diseño UI y lógica matemática",
     year: "Proyecto académico",
@@ -260,12 +285,10 @@ export const PROJECTS: ProjectItem[] = [
       "Interfaz limpia enfocada en reducir errores de carga en ejercicios académicos.",
     ],
     stack: ["TypeScript", "React", "CSS", "Algoritmos"],
-    color: "#B5FFC3",
-    accentColor: "#1C572D",
+    color: "#DFF5E3",
+    accentColor: "#245C36",
     mark: "PL",
     visualType: "math",
-    // liveUrl: "https://...",
-    // repoUrl: "https://github.com/Dari22Dev/...",
   },
   {
     number: "02",
@@ -273,6 +296,7 @@ export const PROJECTS: ProjectItem[] = [
     name: "Sistema web para control de incidencias",
     shortName: "Incidencias",
     category: "Gestión · Full stack",
+    platform: "web",
     status: "completed",
     role: "Desarrollo Full Stack y UI",
     year: "Proyecto académico",
@@ -286,38 +310,54 @@ export const PROJECTS: ProjectItem[] = [
       "Vistas ordenadas para consultar prioridades sin sobrecarga visual.",
     ],
     stack: ["PHP", "PostgreSQL", "HTML", "CSS", "JavaScript"],
-    color: "#FFCBE1",
+    color: "#FCDDE9",
     accentColor: "#A81C56",
     mark: "SI",
     visualType: "tickets",
-    // liveUrl: "https://...",
-    // repoUrl: "https://github.com/Dari22Dev/...",
   },
   {
     number: "03",
     slotCode: "A3",
     name: "La Previa",
     shortName: "La Previa",
-    category: "Web app · Experiencia UI",
+    category: "App móvil · Finanzas",
+    platform: "mobile",
     status: "completed",
-    role: "Diseño de interfaz y desarrollo web",
-    year: "Proyecto personal",
+    role: "Diseño UI y desarrollo Android",
+    year: "Aplicación móvil",
     summary:
-      "Aplicación web interactiva pensada para disfrutar contenido y dinámicas grupales de forma ágil.",
+      "Aplicación móvil de finanzas personales y simulador de compras en cuotas con seguimiento de presupuesto en USD y bolívares (Tasa BCV).",
     description:
-      "Proyecto centrado en ofrecer una experiencia dinámica, visualmente atractiva y muy intuitiva desde móvil y escritorio, priorizando tiempos de respuesta rápidos y navegación sin fricción.",
+      "App móvil nativa enfocada en el control financiero cotidiano: permite administrar el presupuesto mensual en USD y VES con conversión a tasa BCV, visualizar gastos por categoría y simular compras a crédito con pago inicial y cronograma de cuotas quincenales.",
     highlights: [
-      "Navegación fluida pensada primero para pantallas táctiles y reuniones.",
-      "Componentes visuales con identidad propia y estados interactivos claros.",
-      "Arquitectura modular para incorporar nuevas dinámicas fácilmente.",
+      "Control de presupuesto mensual con conversión USD/VES (Tasa BCV) y gráfico de gastos por categoría.",
+      "Simulador de compra con cálculo automático de pago inicial, monto financiado y cuotas quincenales.",
+      "Cronograma de pagos detallado con guardado en historial y navegación pensada 100% para móvil.",
     ],
-    stack: ["React", "Next.js", "TypeScript", "Tailwind CSS"],
-    color: "#F9DCB3",
-    accentColor: "#9E5116",
+    stack: ["Finanzas", "Kotlin", "Android", "Gradle", "Jetpack Compose"],
+    color: "#FFE9A8",
+    accentColor: "#9A6500",
     mark: "LP",
     visualType: "social",
-    // liveUrl: "https://...",
-    // repoUrl: "https://github.com/Dari22Dev/...",
+    iconImage: "/images/projects/la-previa-icon.png",
+    screenshots: [
+      {
+        src: "/images/projects/la-previa-1-finanzas.jpg",
+        caption: "Presupuesto mensual, Tasa BCV y resumen en USD/VES",
+      },
+      {
+        src: "/images/projects/la-previa-2-gastos.jpg",
+        caption: "Gastos por categoría y lista de movimientos registrados",
+      },
+      {
+        src: "/images/projects/la-previa-3-simulador.jpg",
+        caption: "Simulador de compra con pago inicial y cuotas quincenales",
+      },
+      {
+        src: "/images/projects/la-previa-4-cronograma.jpg",
+        caption: "Cronograma de pagos quincenales y guardado en historial",
+      },
+    ],
   },
   {
     number: "04",
@@ -325,6 +365,7 @@ export const PROJECTS: ProjectItem[] = [
     name: "Techno News",
     shortName: "Techno News",
     category: "Editorial · Web app",
+    platform: "web",
     status: "in-progress",
     role: "Diseño editorial y desarrollo Full Stack",
     year: "En desarrollo",
@@ -338,12 +379,10 @@ export const PROJECTS: ProjectItem[] = [
       "Estructura pensada para integrar gestión de artículos y base de datos.",
     ],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Supabase"],
-    color: "#DDD6FE",
+    color: "#EFE9FC",
     accentColor: "#5B35B5",
     mark: "TN",
     visualType: "news",
-    // liveUrl: "https://...",
-    // repoUrl: "https://github.com/Dari22Dev/...",
   },
   {
     number: "05",
@@ -351,6 +390,7 @@ export const PROJECTS: ProjectItem[] = [
     name: "Dalkom Cake's E-Commerce",
     shortName: "Dalkom Cake's",
     category: "E-commerce · Full stack",
+    platform: "web",
     status: "in-progress",
     role: "UI/UX y desarrollo Full Stack",
     year: "En desarrollo",
@@ -364,12 +404,10 @@ export const PROJECTS: ProjectItem[] = [
       "Identidad visual coherente orientada a transmitir calidez artesanal.",
     ],
     stack: ["Next.js", "React", "TypeScript", "Supabase"],
-    color: "#FFD6E7",
-    accentColor: "#C72B6B",
+    color: "#FDE2ED",
+    accentColor: "#B32863",
     mark: "DC",
     visualType: "bakery",
-    // liveUrl: "https://...",
-    // repoUrl: "https://github.com/Dari22Dev/...",
   },
 ];
 
@@ -384,7 +422,7 @@ export const EDUCATION_MILESTONES: EducationMilestone[] = [
     points: [
       "Algoritmos y resolución de problemas",
       "Modelado de datos",
-      "Desarrollo web",
+      "Desarrollo web y móvil",
     ],
   },
   {
@@ -393,7 +431,7 @@ export const EDUCATION_MILESTONES: EducationMilestone[] = [
     context: "Aprendizaje basado en proyectos",
     statusLabel: "Portafolio activo",
     description:
-      "Aplicación práctica de lo aprendido diseñando y programando soluciones completas de inicio a fin, desde sistemas de gestión hasta e-commerce.",
+      "Aplicación práctica de lo aprendido diseñando y programando soluciones completas de inicio a fin, desde sistemas de gestión hasta apps móviles y e-commerce.",
     points: [
       "3 proyectos completados",
       "2 en desarrollo activo",
@@ -402,15 +440,15 @@ export const EDUCATION_MILESTONES: EducationMilestone[] = [
   },
   {
     period: "ESPECIALIZACIÓN",
-    title: "Enfoque en Full Stack & UI/UX",
+    title: "Enfoque en Full Stack y UI/UX",
     context: "Ruta de crecimiento",
     statusLabel: "Objetivo profesional",
     description:
-      "Perfeccionamiento constante en ecosistemas modernos de frontend, diseño de interfaces centradas en el usuario e integración con backends confiables.",
+      "Perfeccionamiento constante en ecosistemas modernos de frontend, desarrollo Android en Kotlin, diseño de interfaces centradas en el usuario e integración con backends confiables.",
     points: [
-      "React & Next.js",
-      "Diseño de interfaces",
-      "Integración con PostgreSQL / Supabase",
+      "React y Next.js",
+      "Kotlin y Android",
+      "PostgreSQL y Supabase",
     ],
   },
 ];
@@ -425,5 +463,4 @@ export const CONTACT_INFO = {
   githubHref: "https://github.com/Dari22Dev",
   githubHandle: "@Dari22Dev",
   linkedinHref: undefined as string | undefined,
-  availability: "Abierta a prácticas, pasantías y oportunidades junior",
 };

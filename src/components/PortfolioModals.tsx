@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy, ExternalLink, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  ExternalLink,
+  Smartphone,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { CONTACT_INFO, type ProjectItem } from "@/data/portfolio";
@@ -18,8 +27,11 @@ export function ProjectDialog({
   onContactClick,
 }: ProjectDialogProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
+    setSlideIdx(0);
     const el = dialogRef.current;
     if (!el) return;
     if (project) {
@@ -28,6 +40,28 @@ export function ProjectDialog({
       el.close();
     }
   }, [project]);
+
+  const screenshots = project?.screenshots ?? [];
+  const hasCarousel = screenshots.length > 0;
+
+  useEffect(() => {
+    if (!project || !hasCarousel) return;
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "ArrowRight") {
+        setSlideIdx((prev) => (prev + 1) % screenshots.length);
+      } else if (e.key === "ArrowLeft") {
+        setSlideIdx((prev) => (prev - 1 + screenshots.length) % screenshots.length);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [hasCarousel, project, screenshots.length]);
+
+  const currentShot = hasCarousel
+    ? screenshots[slideIdx % screenshots.length]
+    : null;
 
   return (
     <dialog
@@ -52,60 +86,136 @@ export function ProjectDialog({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {/* Browser-style Case Study Preview Banner */}
-          <div
-            className="relative overflow-hidden rounded-[16px] border border-white/80 shadow-[inset_0_1px_4px_rgba(255,255,255,0.85)]"
-            style={{ backgroundColor: project.color }}
-          >
-            {/* Minimalist window bar */}
-            <div className="flex items-center justify-between border-b border-black/5 bg-white/55 px-3.5 py-2 backdrop-blur-[2px]">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#fc5b9e]/75" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#ffb969]/85" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#46fd68]/80" />
+          {/* Visual Showcase: Mobile Phone Carousel OR Clean Browser Preview */}
+          {hasCarousel && currentShot ? (
+            <div
+              className="relative overflow-hidden rounded-[18px] border border-[#eeddb4] bg-gradient-to-b from-[#fffaf0] via-[#fff6db] to-[#fef1c7] px-4 py-5"
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartX.current === null) return;
+                const delta =
+                  (e.changedTouches[0]?.clientX ?? touchStartX.current) -
+                  touchStartX.current;
+                if (Math.abs(delta) > 40) {
+                  setSlideIdx((prev) =>
+                    delta < 0
+                      ? (prev + 1) % screenshots.length
+                      : (prev - 1 + screenshots.length) % screenshots.length
+                  );
+                }
+                touchStartX.current = null;
+              }}
+            >
+              <div className="mb-3 flex items-center justify-between pr-9 text-[10.5px]">
+                <span className="font-mono-ui inline-flex items-center gap-1.5 font-medium uppercase tracking-[0.1em] text-[#7a5200]">
+                  <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                  Vista móvil
+                </span>
+                <span className="font-mono-ui text-[#7a5200]/80">
+                  {slideIdx + 1} / {screenshots.length}
+                </span>
               </div>
-              <span className="font-mono-ui rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-medium text-[var(--plum)]">
-                {project.number} · SLOT {project.slotCode}
-              </span>
-              <span
-                className={`font-mono-ui mr-8 rounded-full px-2.5 py-0.5 text-[9.5px] font-medium ${
-                  project.status === "in-progress"
-                    ? "bg-[#f4f0ff] text-[#5b35b5]"
-                    : "bg-[#e7ffec] text-[var(--forest)]"
-                }`}
-              >
-                {project.status === "in-progress" ? "En proceso" : "Completado"}
-              </span>
-            </div>
 
-            {/* Visual Preview Stage */}
-            <div className="relative grid h-[146px] place-items-center overflow-hidden sm:h-[168px]">
-              {project.previewImage ? (
-                <Image
-                  src={project.previewImage}
-                  alt={`Vista previa de ${project.name}`}
-                  fill
-                  className="object-cover"
-                />
-              ) : (
-                <>
+              <div className="flex items-center justify-center gap-2.5 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIdx(
+                      (prev) => (prev - 1 + screenshots.length) % screenshots.length
+                    )
+                  }
+                  aria-label="Captura anterior"
+                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e6d09c] bg-white/90 text-[var(--plum)] shadow-xs transition-all hover:scale-105 hover:bg-white"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                {/* Smartphone Mockup Frame */}
+                <div className="relative h-[340px] w-[172px] shrink-0 overflow-hidden rounded-[26px] border-[6px] border-[#25181e] bg-white shadow-[0_14px_30px_rgba(45,27,34,0.22)] sm:h-[388px] sm:w-[196px]">
                   <span
-                    className="pointer-events-none absolute h-[160px] w-[160px] rounded-full border border-white/60"
+                    className="pointer-events-none absolute top-1.5 left-1/2 z-[2] h-1.5 w-11 -translate-x-1/2 rounded-full bg-[#25181e]/20"
                     aria-hidden="true"
                   />
-                  <span
-                    className="pointer-events-none absolute h-[230px] w-[230px] rounded-full border border-white/45"
-                    aria-hidden="true"
+                  <Image
+                    key={currentShot.src}
+                    src={currentShot.src}
+                    alt={`${project.name} — ${currentShot.caption}`}
+                    fill
+                    sizes="(max-width: 640px) 172px, 196px"
+                    className="object-cover object-top"
                   />
-                  <div className="relative z-[1] flex items-center gap-4 rounded-[20px] border border-white/85 bg-white/85 px-5 py-3.5 shadow-[0_8px_22px_rgba(45,27,34,0.08)]">
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIdx((prev) => (prev + 1) % screenshots.length)
+                  }
+                  aria-label="Siguiente captura"
+                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e6d09c] bg-white/90 text-[var(--plum)] shadow-xs transition-all hover:scale-105 hover:bg-white"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Caption & Pagination Dots */}
+              <p className="mt-3.5 text-center text-[12px] font-medium text-[#5e4209]">
+                {currentShot.caption}
+              </p>
+              <div className="mt-2.5 flex items-center justify-center gap-1.5">
+                {screenshots.map((shot, idx) => (
+                  <button
+                    key={shot.src}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`Ver captura ${idx + 1}: ${shot.caption}`}
+                    aria-current={idx === slideIdx ? "true" : undefined}
+                    className={`h-2 cursor-pointer rounded-full transition-all ${
+                      idx === slideIdx
+                        ? "w-5 bg-[#b87b00]"
+                        : "w-2 bg-[#d9bf82] hover:bg-[#c9a85d]"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div
+              className="relative overflow-hidden rounded-[16px] border border-white/80"
+              style={{ backgroundColor: project.color }}
+            >
+              <div className="flex items-center justify-between border-b border-black/5 bg-white/55 px-3.5 py-2 backdrop-blur-[2px]">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#e58bb0]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#f0c078]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#8ec99a]" />
+                </div>
+                <span className="font-mono-ui mr-8 text-[10px] font-medium text-[var(--plum)]">
+                  {project.number} ·{" "}
+                  {project.status === "in-progress" ? "En proceso" : "Completado"}
+                </span>
+              </div>
+
+              <div className="relative grid h-[142px] place-items-center overflow-hidden sm:h-[160px]">
+                {project.previewImage ? (
+                  <Image
+                    src={project.previewImage}
+                    alt={`Vista previa de ${project.name}`}
+                    fill
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="relative z-[1] flex items-center gap-4 rounded-[18px] border border-white/85 bg-white/85 px-5 py-3.5 shadow-[0_8px_22px_rgba(45,27,34,0.08)]">
                     <ProjectMiniArt
                       type={project.visualType}
                       accentColor={project.accentColor}
-                      className="h-12 w-12"
+                      className="h-11 w-11"
                     />
                     <div className="text-left">
                       <span
-                        className="font-display block text-[26px] font-bold leading-none tracking-[-0.04em]"
+                        className="font-display block text-[24px] font-bold leading-none tracking-[-0.04em]"
                         style={{ color: project.accentColor }}
                       >
                         {project.mark}
@@ -115,14 +225,14 @@ export function ProjectDialog({
                       </span>
                     </div>
                   </div>
-                </>
-              )}
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Metadata Strip */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-            <span className="font-mono-ui font-medium uppercase tracking-[0.12em] text-[var(--berry-deep)]">
+          <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
+            <span className="font-mono-ui font-medium uppercase tracking-[0.11em] text-[var(--berry-deep)]">
               {project.category}
             </span>
             <span className="text-[var(--border)]" aria-hidden="true">
@@ -135,16 +245,27 @@ export function ProjectDialog({
               ·
             </span>
             <span className="font-mono-ui text-[var(--muted-text)]">
-              {project.year}
+              {project.status === "in-progress" ? "En proceso" : project.year}
             </span>
           </div>
 
-          <h2
-            id="project-dialog-title"
-            className="font-display mt-1.5 text-[26px] font-bold leading-tight tracking-[-0.02em] text-[var(--plum)] sm:text-[32px]"
-          >
-            {project.name}
-          </h2>
+          <div className="mt-2 flex items-center gap-3">
+            {project.iconImage && (
+              <Image
+                src={project.iconImage}
+                alt={`Ícono de ${project.name}`}
+                width={44}
+                height={44}
+                className="h-11 w-11 shrink-0 rounded-[12px] object-cover shadow-xs"
+              />
+            )}
+            <h2
+              id="project-dialog-title"
+              className="font-display text-[26px] font-bold leading-tight tracking-[-0.02em] text-[var(--plum)] sm:text-[31px]"
+            >
+              {project.name}
+            </h2>
+          </div>
 
           <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[var(--muted-text)]">
             {project.description}
@@ -169,11 +290,11 @@ export function ProjectDialog({
           </div>
 
           {/* Tech Stack */}
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-1.5">
             {project.stack.map((tech) => (
               <span
                 key={tech}
-                className="font-mono-ui rounded-full border border-[#eedce2] bg-[#fff3f8] px-3 py-1 text-[11px] font-medium text-[var(--plum)]"
+                className="font-mono-ui rounded-md border border-[var(--border)] bg-[var(--surface-tint)] px-2.5 py-1 text-[11px] font-medium text-[var(--plum)]"
               >
                 {tech}
               </span>
@@ -392,27 +513,6 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
               </span>
             </button>
           </div>
-
-          {/* GitHub */}
-          <a
-            href={CONTACT_INFO.githubHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-between rounded-[16px] border border-[#eedce2] bg-white/85 px-4 py-3 text-[var(--plum)] transition-all hover:-translate-y-0.5 hover:border-[var(--berry)]"
-          >
-            <span className="inline-flex items-center gap-2.5">
-              <GitHubBrandIcon className="h-5 w-5 text-[var(--plum)]" />
-              <span>
-                <span className="block text-[11px] font-medium text-[var(--muted-text)]">
-                  GitHub
-                </span>
-                <strong className="text-[14px] font-bold text-[var(--plum)]">
-                  {CONTACT_INFO.githubHandle}
-                </strong>
-              </span>
-            </span>
-            <ArrowUpRight className="h-4 w-4 text-[var(--berry-deep)]" aria-hidden="true" />
-          </a>
         </div>
       </article>
     </dialog>

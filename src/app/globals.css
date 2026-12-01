@@ -256,6 +256,21 @@ a:focus-visible {
   }
 }
 
+@keyframes star-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(0.2) rotate(0deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(calc(var(--sx) * 0.65), calc(var(--sy) * 0.65)) scale(1.15) rotate(28deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--sx), var(--sy)) scale(0.45) rotate(72deg);
+  }
+}
+
 .animate-food-bob {
   animation: food-bob 2.2s ease-in-out infinite;
 }
@@ -305,6 +320,10 @@ a:focus-visible {
 .animate-flap-swing {
   transform-origin: top center;
   animation: flap-swing 0.48s ease-in-out;
+}
+
+.animate-star-burst {
+  animation: star-burst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .led-screen {

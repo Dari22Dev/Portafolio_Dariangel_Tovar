@@ -1,5 +1,6 @@
 "use client";
 
+import { Heart } from "lucide-react";
 import Image from "next/image";
 import type { ProjectVisualType } from "@/data/portfolio";
 
@@ -8,236 +9,30 @@ export type CatMood = "idle" | "selected" | "dispensing";
 export function PeekingTabbyCat({ mood = "idle" }: { mood?: CatMood }) {
   return (
     <div
-      className={`pointer-events-none relative mx-auto h-[68px] w-[118px] select-none sm:h-[76px] sm:w-[132px] ${
+      className={`pointer-events-none relative mx-auto w-[144px] select-none sm:w-[168px] ${
         mood === "dispensing" ? "animate-cat-hop" : "animate-cat-breathe"
       }`}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 144 86" className="h-full w-full overflow-visible">
-        <defs>
-          <linearGradient id="tabby-fur" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFC074" />
-            <stop offset="100%" stopColor="#F39747" />
-          </linearGradient>
-          <linearGradient id="tabby-ear-in" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFD2E4" />
-            <stop offset="100%" stopColor="#F586B2" />
-          </linearGradient>
-          <filter id="cat-soft-shadow" x="-15%" y="-15%" width="130%" height="140%">
-            <feDropShadow dx="0" dy="3" stdDeviation="2.2" floodColor="#A81C56" floodOpacity="0.16" />
-          </filter>
-        </defs>
-
-        {/* Floating hearts when dispensing */}
-        {mood === "dispensing" && (
-          <g className="animate-heart-float">
-            <path
-              d="M20 20 C20 16 15 15 14 19 C13 15 8 16 8 20 C8 24 14 28 14 28 C14 28 20 24 20 20 Z"
-              fill="#FC5B9E"
-            />
-            <path
-              d="M134 16 C134 13 130 12 129 15 C128 12 124 13 124 16 C124 19.5 129 22.5 129 22.5 C129 22.5 134 19.5 134 16 Z"
-              fill="#FC5B9E"
-            />
-          </g>
-        )}
-
-        <g filter="url(#cat-soft-shadow)">
-          {/* Left Ear */}
-          <g>
-            <path
-              d="M36 37 L29 11 C28 7.5 32 5.5 35.5 7.5 L57 22 Z"
-              fill="url(#tabby-fur)"
-              stroke="#4A2530"
-              strokeWidth="3"
-              strokeLinejoin="round"
-            />
-            <path d="M36.5 30 L34 15 L48.5 23.5 Z" fill="url(#tabby-ear-in)" />
-          </g>
-
-          {/* Right Ear (subtle twitch) */}
-          <g className="animate-cat-ear">
-            <path
-              d="M108 37 L115 11 C116 7.5 112 5.5 108.5 7.5 L87 22 Z"
-              fill="url(#tabby-fur)"
-              stroke="#4A2530"
-              strokeWidth="3"
-              strokeLinejoin="round"
-            />
-            <path d="M107.5 30 L110 15 L95.5 23.5 Z" fill="url(#tabby-ear-in)" />
-          </g>
-
-          {/* Plump Head */}
-          <ellipse
-            cx="72"
-            cy="49"
-            rx="40"
-            ry="29.5"
-            fill="url(#tabby-fur)"
-            stroke="#4A2530"
-            strokeWidth="3"
+      {mood === "dispensing" && (
+        <>
+          <Heart className="animate-heart-float absolute top-2 -left-2 h-4 w-4 fill-[var(--berry)] text-[var(--berry)]" />
+          <Heart
+            className="animate-heart-float absolute top-0 -right-1 h-3.5 w-3.5 fill-[var(--blush)] text-[var(--blush)]"
+            style={{ animationDelay: "120ms" }}
           />
+        </>
+      )}
 
-          {/* Cream lower muzzle */}
-          <ellipse cx="72" cy="58" rx="22" ry="14" fill="#FFF8F0" />
-
-          {/* Forehead & cheek tabby stripes */}
-          <path
-            d="M72 20.5 L72 30 M62.5 22.5 L64.5 29 M81.5 22.5 L79.5 29"
-            stroke="#DB772A"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M35 46 L43 47 M36 52 L44 52 M109 46 L101 47 M108 52 L100 52"
-            stroke="#DB772A"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-
-          {/* Soft blush cheeks */}
-          <ellipse cx="48" cy="56" rx="6.5" ry="3.8" fill="#FC5B9E" opacity="0.42" />
-          <ellipse cx="96" cy="56" rx="6.5" ry="3.8" fill="#FC5B9E" opacity="0.42" />
-
-          {/* Expressive Eyes based on mood */}
-          {mood === "dispensing" ? (
-            <g fill="none" stroke="#4A2530" strokeWidth="3.1" strokeLinecap="round">
-              <path d="M48 48 Q54 41 60 48" />
-              <path d="M84 48 Q90 41 96 48" />
-            </g>
-          ) : mood === "selected" ? (
-            <g>
-              <circle cx="54" cy="47" r="5.5" fill="#4A2530" />
-              <circle cx="56" cy="45" r="2" fill="#FFFFFF" />
-              <circle cx="52" cy="49" r="0.9" fill="#FFFFFF" />
-              <circle cx="90" cy="47" r="5.5" fill="#4A2530" />
-              <circle cx="92" cy="45" r="2" fill="#FFFFFF" />
-              <circle cx="88" cy="49" r="0.9" fill="#FFFFFF" />
-            </g>
-          ) : (
-            <g>
-              <circle cx="54" cy="47" r="5.3" fill="#4A2530" />
-              <circle cx="55.8" cy="45.2" r="1.9" fill="#FFFFFF" />
-              <circle cx="52.2" cy="48.8" r="0.9" fill="#FFFFFF" />
-              <path
-                d="M84 47.5 Q90 41.5 96 47.5"
-                fill="none"
-                stroke="#4A2530"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </g>
-          )}
-
-          {/* Tiny nose + :3 mouth */}
-          <path
-            d="M69 53 L75 53 L72 56.5 Z"
-            fill="#FC5B9E"
-            stroke="#4A2530"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M65.5 58.5 Q69 62 72 58.5 Q75 62 78.5 58.5"
-            fill="none"
-            stroke="#4A2530"
-            strokeWidth="2.3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Paws gripping the top bezel */}
-          <g>
-            <ellipse
-              cx="32"
-              cy="74"
-              rx="12.5"
-              ry="9.2"
-              fill="#FFF8F0"
-              stroke="#4A2530"
-              strokeWidth="2.8"
-            />
-            <path
-              d="M27 78 L27 72 M32 79 L32 72 M37 78 L37 72"
-              stroke="#DB772A"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-            <ellipse
-              cx="112"
-              cy="74"
-              rx="12.5"
-              ry="9.2"
-              fill="#FFF8F0"
-              stroke="#4A2530"
-              strokeWidth="2.8"
-            />
-            <path
-              d="M107 78 L107 72 M112 79 L112 72 M117 78 L117 72"
-              stroke="#DB772A"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </g>
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-export function CatMiniBadge() {
-  return (
-    <svg
-      viewBox="0 0 40 36"
-      className="h-6 w-7 shrink-0 drop-shadow-[0_2px_3px_rgba(168,28,86,0.28)]"
-      aria-hidden="true"
-    >
-      <path
-        d="M9 14 L7 4 L16 10 Z M31 14 L33 4 L24 10 Z"
-        fill="#FFC074"
-        stroke="#4A2530"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path d="M10 12 L9 7 L14 10 Z M30 12 L31 7 L26 10 Z" fill="#FFD2E4" />
-      <ellipse
-        cx="20"
-        cy="20"
-        rx="14"
-        ry="11.5"
-        fill="#FFC074"
-        stroke="#4A2530"
-        strokeWidth="2"
-      />
-      <ellipse cx="20" cy="23.5" rx="8" ry="5.5" fill="#FFF8F0" />
-      <path d="M20 9 L20 13 M16 10 L17 13 M24 10 L23 13" stroke="#DB772A" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="14.5" cy="19" r="2" fill="#4A2530" />
-      <circle cx="15.2" cy="18.3" r="0.7" fill="#fff" />
-      <path d="M23.5 19 Q25.5 17 27.5 19" fill="none" stroke="#4A2530" strokeWidth="1.8" strokeLinecap="round" />
-      <ellipse cx="12" cy="22.5" rx="2.3" ry="1.4" fill="#FC5B9E" opacity="0.52" />
-      <ellipse cx="28" cy="22.5" rx="2.3" ry="1.4" fill="#FC5B9E" opacity="0.52" />
-      <path d="M18.6 22 L21.4 22 L20 23.8 Z" fill="#FC5B9E" />
-      <path d="M17.5 24.8 Q20 26.8 22.5 24.8" fill="none" stroke="#4A2530" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function CatStickerBadge() {
-  return (
-    <div
-      className="relative grid h-[52px] w-[52px] shrink-0 rotate-[6deg] place-items-center rounded-full border-[2.5px] border-white bg-gradient-to-br from-[#fffaf5] via-[#fff2f7] to-[#ffe1ed] shadow-[0_5px_12px_rgba(168,28,86,0.24),inset_0_1px_2px_#ffffff] transition-transform duration-200 hover:rotate-[12deg] hover:scale-105"
-      title="Pin Michistack"
-      aria-hidden="true"
-    >
       <Image
-        src="/images/kawaii-orange-cat-wink-transparent.png"
+        src="/images/peeking-orange-cat.png"
         alt=""
-        width={42}
-        height={42}
-        className="h-10 w-10 object-contain drop-shadow-[0_1px_2px_rgba(74,37,48,0.18)]"
+        width={520}
+        height={419}
+        priority={false}
         draggable={false}
+        className="h-auto w-full object-contain drop-shadow-[0_6px_12px_rgba(168,28,86,0.16)]"
       />
-      <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--berry)] shadow-xs" />
     </div>
   );
 }
@@ -245,18 +40,21 @@ export function CatStickerBadge() {
 export function CatPawFoot() {
   return (
     <div className="flex flex-col items-center" aria-hidden="true">
-      <svg viewBox="0 0 56 26" className="h-[20px] w-[44px] drop-shadow-[0_4px_4px_rgba(168,28,86,0.16)]">
+      <svg
+        viewBox="0 0 56 26"
+        className="h-[18px] w-[42px] drop-shadow-[0_4px_4px_rgba(168,28,86,0.14)]"
+      >
         <path
           d="M6 0 L50 0 L50 11 C50 19.5 42 24.5 28 24.5 C14 24.5 6 19.5 6 11 Z"
-          fill="#D44C85"
-          stroke="#B5386E"
+          fill="#D978A0"
+          stroke="#BE5E87"
           strokeWidth="1.5"
         />
-        <ellipse cx="28" cy="16" rx="8.5" ry="5.2" fill="#FFD3E5" opacity="0.9" />
-        <circle cx="16.5" cy="11" r="3.2" fill="#FFD3E5" opacity="0.9" />
-        <circle cx="24" cy="8.2" r="3" fill="#FFD3E5" opacity="0.9" />
-        <circle cx="32" cy="8.2" r="3" fill="#FFD3E5" opacity="0.9" />
-        <circle cx="39.5" cy="11" r="3.2" fill="#FFD3E5" opacity="0.9" />
+        <ellipse cx="28" cy="16" rx="8.5" ry="5.2" fill="#FFE0ED" opacity="0.92" />
+        <circle cx="16.5" cy="11" r="3.2" fill="#FFE0ED" opacity="0.92" />
+        <circle cx="24" cy="8.2" r="3" fill="#FFE0ED" opacity="0.92" />
+        <circle cx="32" cy="8.2" r="3" fill="#FFE0ED" opacity="0.92" />
+        <circle cx="39.5" cy="11" r="3.2" fill="#FFE0ED" opacity="0.92" />
       </svg>
     </div>
   );
@@ -266,7 +64,7 @@ export function VendingCoilSvg({ active = false }: { active?: boolean }) {
   return (
     <svg
       viewBox="0 0 68 18"
-      className={`h-[14px] w-[54px] transition-transform duration-300 ${
+      className={`h-[13px] w-[50px] transition-transform duration-300 ${
         active ? "scale-105" : ""
       }`}
       aria-hidden="true"
@@ -274,15 +72,15 @@ export function VendingCoilSvg({ active = false }: { active?: boolean }) {
       <path
         d="M8 14 C8 5, 19 5, 19 11 C19 15, 13 15, 14 10 C15 4, 29 4, 29 11 C29 15, 23 15, 24 10 C25 4, 39 4, 39 11 C39 15, 33 15, 34 10 C35 4, 49 4, 49 11 C49 15, 43 15, 44 10 C45 4, 59 4, 60 13"
         fill="none"
-        stroke={active ? "#FC5B9E" : "#B6939F"}
-        strokeWidth="2.4"
+        stroke={active ? "#D64984" : "#C4A4B0"}
+        strokeWidth="2.2"
         strokeLinecap="round"
       />
       <path
         d="M8 13 C8 4, 19 4, 19 10 M24 9 C25 3, 39 3, 39 10 M44 9 C45 3, 59 3, 60 12"
         fill="none"
         stroke="#FFFFFF"
-        strokeOpacity="0.65"
+        strokeOpacity="0.7"
         strokeWidth="0.9"
         strokeLinecap="round"
       />
