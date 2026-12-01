@@ -1,0 +1,351 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  --font-display: "Playfair Display";
+  --font-body: "Plus Jakarta Sans";
+  --font-mono: "DM Mono";
+
+  /* Identidad Dulce — Berry & Blush */
+  --berry: #fc5b9e;
+  --blush: #f784b4;
+  --petal: #ffcbe1;
+
+  /* Frescura Artesanal — Matcha & Menta */
+  --mint-vivid: #46fd68;
+  --matcha: #92e1a1;
+  --mint-soft: #b5ffc3;
+
+  /* Tipografía y Contraste */
+  --plum: #2d1b22;
+  --forest: #1c572d;
+  --berry-deep: #a81c56;
+
+  /* Superficies cálidas */
+  --background: #fffaf6;
+  --surface: #fffdfb;
+  --surface-tint: #fff3f8;
+  --muted-text: #6d5860;
+  --border: #eedce2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 92% 6%, rgba(255, 203, 225, 0.24) 0%, transparent 32%),
+    radial-gradient(circle at 6% 44%, rgba(181, 255, 195, 0.2) 0%, transparent 30%);
+  color: var(--plum);
+  font-family: var(--font-body), "Plus Jakarta Sans", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
+}
+
+.font-mono-ui {
+  font-family: var(--font-mono), "DM Mono", ui-monospace, monospace;
+}
+
+::selection {
+  background: var(--petal);
+  color: var(--plum);
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 3px;
+}
+
+/* Keyframes suaves y expresivos */
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes food-bob {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.06);
+  }
+}
+
+@keyframes collected-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.35);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.16);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pickup-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25) rotate(-18deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.55) rotate(22deg);
+  }
+}
+
+@keyframes food-eat {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  55% {
+    opacity: 0.9;
+    transform: scale(0.62);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+}
+
+@keyframes cat-ear-twitch {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+  92% {
+    transform: rotate(-7deg);
+  }
+  96% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes cat-breathe {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scaleY(1.02);
+  }
+}
+
+@keyframes cat-happy-hop {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+  70% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+@keyframes capsule-drop {
+  0% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(-5px) scale(1.05) rotate(-3deg);
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(4px) scale(0.98) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115px) scale(0.75) rotate(-8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes heart-float {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.4);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.95);
+  }
+}
+
+@keyframes dialog-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes led-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes coin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.7);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.65);
+  }
+}
+
+@keyframes flap-swing {
+  0%,
+  100% {
+    transform: rotateX(0deg);
+  }
+  45% {
+    transform: rotateX(48deg);
+  }
+}
+
+.animate-food-bob {
+  animation: food-bob 2.2s ease-in-out infinite;
+}
+
+.animate-collected-pop {
+  animation: collected-pop 0.36s cubic-bezier(0.2, 0.85, 0.3, 1.25) both;
+}
+
+.animate-pickup-burst {
+  animation: pickup-burst 0.56s ease-out both;
+}
+
+.animate-food-eat {
+  animation: food-eat 0.38s cubic-bezier(0.3, 0.65, 0.45, 1) both;
+}
+
+.animate-cat-breathe {
+  animation: cat-breathe 3.2s ease-in-out infinite;
+}
+
+.animate-cat-ear {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: cat-ear-twitch 5.4s ease-in-out infinite;
+}
+
+.animate-cat-hop {
+  animation: cat-happy-hop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-capsule-drop {
+  animation: capsule-drop 0.48s cubic-bezier(0.45, 0, 0.8, 0.6) forwards;
+}
+
+.animate-heart-float {
+  animation: heart-float 0.85s ease-out forwards;
+}
+
+.animate-led-pulse {
+  animation: led-pulse 2.4s ease-in-out infinite;
+}
+
+.animate-coin-drop {
+  animation: coin-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-flap-swing {
+  transform-origin: top center;
+  animation: flap-swing 0.48s ease-in-out;
+}
+
+.led-screen {
+  background-color: #24131a;
+  background-image: linear-gradient(
+    rgba(181, 255, 195, 0.04) 1px,
+    transparent 1px
+  );
+  background-size: 100% 3px;
+}
+
+/* Native <dialog> styling */
+dialog.cozy-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  margin: auto;
+  border: 0;
+  background: transparent;
+  color: var(--plum);
+  overflow: visible;
+}
+
+dialog.cozy-dialog::backdrop {
+  background: rgba(45, 27, 34, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+dialog.cozy-dialog[open] .cozy-dialog-card {
+  animation: dialog-appear 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
