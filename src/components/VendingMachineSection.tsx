@@ -117,8 +117,8 @@ export function VendingMachineSection({
           >
             La máquina de proyectos
           </h2>
-          <p className="mt-1.5 max-w-[540px] text-[14.5px] leading-relaxed text-[var(--muted-text)]">
-            Selecciona una cápsula y pulsa sacar (o haz doble clic) para ver su historia, capturas y tecnologías.
+          <p className="mt-1.5 max-w-[540px] text-justify text-[14.5px] leading-relaxed text-[var(--muted-text)]">
+            Selecciona una cápsula y pulsa sacar (o haz doble clic) para ver su historia, vistas y tecnologías.
           </p>
         </div>
 
@@ -219,7 +219,7 @@ export function VendingMachineSection({
                 <h3 className="font-display text-[21px] font-bold leading-snug tracking-[-0.015em] text-[var(--plum)]">
                   {project.name}
                 </h3>
-                <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--muted-text)]">
+                <p className="mt-2 text-justify text-[13.5px] leading-relaxed text-[var(--muted-text)]">
                   {project.summary}
                 </p>
 
@@ -378,7 +378,7 @@ export function VendingMachineSection({
                   </div>
 
                   {/* Selected Project Quick Preview Note */}
-                  <p className="hidden text-[12px] leading-relaxed text-[#6b2646] md:block">
+                  <p className="hidden text-justify text-[12px] leading-relaxed text-[#6b2646] md:block">
                     {selected.summary}
                   </p>
 

@@ -267,7 +267,7 @@ export function ProjectDialog({
             </h2>
           </div>
 
-          <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[var(--muted-text)]">
+          <p className="mt-2.5 text-justify text-[14.5px] leading-[1.7] text-[var(--muted-text)]">
             {project.description}
           </p>
 

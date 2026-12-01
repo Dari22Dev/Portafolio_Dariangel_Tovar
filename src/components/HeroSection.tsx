@@ -16,12 +16,12 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
         <h1 className="font-display text-[clamp(40px,6.6vw,76px)] font-bold leading-[1.03] tracking-[-0.03em] text-[var(--plum)]">
           Dariangel Tovar
           <br />
-          <span className="text-[var(--berry-deep)]">
+          <span className="text-[var(--forest)]">
             Desarrolladora Full Stack
           </span>
         </h1>
 
-        <p className="mt-5 max-w-[540px] text-[16px] leading-[1.75] text-[var(--muted-text)] sm:mt-6 sm:text-[17px]">
+        <p className="mt-5 max-w-[560px] text-justify text-[16px] leading-[1.78] text-[var(--muted-text)] sm:mt-6 sm:text-[17px]">
           Me gusta transformar ideas en soluciones digitales ordenadas,
           confiables y fáciles de usar, cuidando tanto la arquitectura como el
           detalle visual.
@@ -30,7 +30,7 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <a
             href="#proyectos"
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-[12px] bg-[var(--berry-deep)] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_rgba(168,28,86,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[var(--berry)]"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-[12px] bg-[var(--forest)] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_rgba(28,87,45,0.2)] transition-all hover:-translate-y-0.5 hover:bg-[#236b38]"
           >
             <span>Explorar proyectos</span>
             <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -39,7 +39,7 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
           <button
             type="button"
             onClick={onOpenContact}
-            className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-[13.5px] font-bold text-[var(--plum)] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--blush)] hover:bg-[var(--surface-tint)] hover:text-[var(--berry-deep)]"
+            className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-[12px] border border-[#efc4d5] bg-[var(--surface)] px-5 py-2.5 text-[13.5px] font-bold text-[var(--berry-deep)] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--berry)] hover:bg-[var(--surface-tint)]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>Hablemos</span>

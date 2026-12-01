@@ -22,7 +22,7 @@ const MAIN_BODY_END_IDX = 23; // uniform thickness from neck (0) to ~66% of body
 const TAIL_SEGMENTS = NUM_SPINE - 1 - MAIN_BODY_END_IDX; // 12 tapered tail segments
 const SPOT_COUNT = 7;
 const CORNER_FILLET = 46;
-const SNAKE_SPEED = 230; // px per second
+const SNAKE_SPEED = 395; // brisk, agile px per second
 const BASE_LENGTH = 230; // slender, agile length
 const MAX_EXTRA_LENGTH = 90;
 
@@ -696,7 +696,7 @@ export function TechSnakeSection() {
 
     const planNextLeg = () => {
       if (eng.remaining.length === 0) {
-        eng.pauseTimer = 2.6;
+        eng.pauseTimer = 1.6;
         eng.currentTarget = null;
         setActiveTechIndex(null);
         return;
@@ -891,7 +891,7 @@ export function TechSnakeSection() {
       aria-labelledby="tech-title"
     >
       <div className="mb-5 flex flex-col gap-2 sm:mb-6">
-        <p className="font-mono-ui text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--berry-deep)]">
+        <p className="font-mono-ui text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--forest)]">
           02 · caja de herramientas
         </p>
         <h2
@@ -900,26 +900,26 @@ export function TechSnakeSection() {
         >
           Herramientas y tecnologías
         </h2>
-        <p className="max-w-[580px] text-[15px] leading-[1.7] text-[var(--muted-text)] sm:text-[16px]">
-          Una muestra interactiva de las herramientas y lenguajes con los que trabajo en mis proyectos web y móviles:
+        <p className="max-w-[600px] text-justify text-[15px] leading-[1.7] text-[var(--muted-text)] sm:text-[16px]">
+          Una muestra interactiva de las herramientas y lenguajes con los que trabajo en mis proyectos web y móviles. Cada tecnología recogida aparece con su nombre para identificarla de inmediato.
         </p>
       </div>
 
-      <div className="rounded-[20px] border border-[#cde6d0] bg-gradient-to-br from-[#fffdfb] to-[#f7fcf8] p-3 shadow-[0_12px_32px_rgba(28,87,45,0.05)] sm:p-5">
+      <div className="rounded-[20px] border border-[var(--matcha)] bg-gradient-to-br from-[#fffdfb] via-[#f9fff9] to-[#f1fdf3] p-3 shadow-[0_12px_32px_rgba(28,87,45,0.06)] sm:p-5">
         {/* Toolbar */}
         <div className="mb-3.5 flex flex-wrap items-end justify-between gap-3 sm:mb-4">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="flex items-center gap-2 text-[12px] font-bold text-[#2b5b39] sm:text-[13px]">
+            <p className="flex items-center gap-2 text-[12px] font-bold text-[var(--forest)] sm:text-[13px]">
               <span
-                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--berry)] shadow-[0_0_0_4px_var(--petal)]"
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--matcha)] ring-4 ring-[var(--mint-soft)]/70"
                 aria-hidden="true"
               />
               Tecnologías recogidas
             </p>
-            <div className="flex min-h-[30px] flex-wrap items-center gap-1.5">
+            <div className="flex min-h-[32px] flex-wrap items-center gap-1.5">
               {collected.length === 0 ? (
-                <span className="text-[12px] font-medium text-[#5c7e64]">
-                  ¡A cazar!
+                <span className="text-[12px] font-medium text-[#4e7457]">
+                  Recorriendo el stack...
                 </span>
               ) : (
                 collected.map((idx) => {
@@ -927,10 +927,12 @@ export function TechSnakeSection() {
                   return (
                     <span
                       key={tech.name}
-                      title={tech.name}
-                      className="animate-collected-pop group relative inline-flex h-[30px] w-[30px] items-center justify-center rounded-[10px] border border-[#dcebd9] bg-white shadow-[0_2px_6px_rgba(45,27,34,0.08)] transition-transform hover:-translate-y-0.5 sm:h-[32px] sm:w-[32px]"
+                      className="animate-collected-pop inline-flex items-center gap-1.5 rounded-[10px] border border-[#cde8d1] bg-white py-1 pr-2.5 pl-1.5 text-[11.5px] font-semibold text-[var(--plum)] shadow-[0_2px_6px_rgba(28,87,45,0.06)] transition-transform hover:-translate-y-0.5"
                     >
-                      <TechIcon tech={tech} />
+                      <span className="grid h-5 w-5 shrink-0 place-items-center">
+                        <TechIcon tech={tech} />
+                      </span>
+                      <span>{tech.name}</span>
                     </span>
                   );
                 })
@@ -1072,6 +1074,9 @@ export function TechSnakeSection() {
                 }}
                 aria-hidden="true"
               >
+                <span className="animate-heart-float font-mono-ui absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--matcha)] bg-white/95 px-2 py-0.5 text-[10px] font-bold text-[var(--forest)] shadow-xs">
+                  {TECHNOLOGIES[pickupBurst.techIndex].name}
+                </span>
                 {STAR_PARTICLES.map((star, idx) => (
                   <svg
                     key={idx}
@@ -1324,38 +1329,45 @@ export function TechSnakeSection() {
         </div>
       </div>
 
-      {/* Unified Calm Editorial Stack Ledger (No Rainbow AI Cards, No &) */}
-      <div className="mt-5 grid grid-cols-1 divide-y divide-[var(--border)] rounded-[18px] border border-[var(--border)] bg-[var(--surface)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        {STACK_GROUPS.map((group, idx) => (
-          <article
-            key={group.id}
-            className="flex flex-col justify-between p-4 sm:border-b sm:border-[var(--border)] sm:p-5 lg:border-b-0"
-          >
-            <div>
-              <h3
-                className={`font-display text-[17.5px] font-bold leading-snug ${
-                  idx % 2 === 0 ? "text-[var(--plum)]" : "text-[#254d31]"
-                }`}
-              >
-                {group.title}
-              </h3>
-              <p className="mt-1 text-[12px] leading-relaxed text-[var(--muted-text)]">
-                {group.subtitle}
-              </p>
-            </div>
-
-            <div className="mt-3.5 flex flex-wrap gap-1.5">
-              {group.items.map((item) => (
-                <span
-                  key={item}
-                  className="font-mono-ui rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--plum)]"
+      {/* Unified Calm Editorial Stack Ledger with Frame 1 Matcha & Blush */}
+      <div className="mt-5 grid grid-cols-1 divide-y divide-[#d9eadc] overflow-hidden rounded-[18px] border border-[#cde6d0] bg-[var(--surface)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {STACK_GROUPS.map((group, idx) => {
+          const isGreen = idx % 2 === 0;
+          return (
+            <article
+              key={group.id}
+              className="flex flex-col justify-between p-4 sm:border-b sm:border-[#d9eadc] sm:p-5 lg:border-b-0"
+            >
+              <div>
+                <h3
+                  className={`font-display text-[17.5px] font-bold leading-snug ${
+                    isGreen ? "text-[var(--forest)]" : "text-[var(--berry-deep)]"
+                  }`}
                 >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </article>
-        ))}
+                  {group.title}
+                </h3>
+                <p className="mt-1 text-justify text-[12px] leading-relaxed text-[var(--muted-text)]">
+                  {group.subtitle}
+                </p>
+              </div>
+
+              <div className="mt-3.5 flex flex-wrap gap-1.5">
+                {group.items.map((item) => (
+                  <span
+                    key={item}
+                    className={`font-mono-ui rounded-md border px-2 py-0.5 text-[10.5px] font-medium text-[var(--plum)] ${
+                      isGreen
+                        ? "border-[#d4ead8] bg-[#f4fcf5]"
+                        : "border-[#f0dae3] bg-[#fff7fa]"
+                    }`}
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

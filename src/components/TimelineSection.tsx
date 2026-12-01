@@ -8,7 +8,7 @@ export function TimelineSection() {
       aria-labelledby="timeline-title"
     >
       <div className="mb-8">
-        <p className="font-mono-ui mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--berry-deep)]">
+        <p className="font-mono-ui mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--forest)]">
           04 · camino académico
         </p>
         <h2
@@ -19,20 +19,20 @@ export function TimelineSection() {
         </h2>
       </div>
 
-      {/* Editorial Vertical Timeline (Clean, no green AI pills) */}
-      <ol className="relative space-y-5 pl-6 before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-[2px] before:bg-gradient-to-b before:from-[#e5a8c0] before:via-[#c9dfc9] before:to-[var(--border)]">
+      {/* Editorial Vertical Timeline with Matcha & Forest Palette */}
+      <ol className="relative space-y-5 pl-6 before:absolute before:top-2 before:bottom-2 before:left-[7px] before:w-[2px] before:bg-gradient-to-b before:from-[var(--forest)] before:via-[var(--matcha)] before:to-[var(--petal)]">
         {EDUCATION_MILESTONES.map((item, idx) => (
           <li key={item.title} className="relative">
             <span
               className={`absolute top-6 -left-6 h-3.5 w-3.5 rounded-full border-2 border-[var(--background)] ${
-                idx === 1 ? "bg-[#6ea87a]" : "bg-[#d8729b]"
+                idx === 2 ? "bg-[var(--blush)]" : "bg-[var(--forest)]"
               }`}
               aria-hidden="true"
             />
 
-            <article className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+            <article className="rounded-[18px] border border-[#dcead9] bg-[var(--surface)] p-5 shadow-[0_6px_18px_rgba(28,87,45,0.03)] sm:p-6">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
-                <span className="font-mono-ui font-medium uppercase tracking-[0.12em] text-[var(--berry-deep)]">
+                <span className="font-mono-ui font-medium uppercase tracking-[0.12em] text-[var(--forest)]">
                   {item.period}
                 </span>
                 <span className="text-[var(--border)]" aria-hidden="true">
@@ -44,7 +44,7 @@ export function TimelineSection() {
                 <span className="text-[var(--border)]" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-mono-ui text-[10.5px] text-[#356342]">
+                <span className="font-mono-ui text-[10.5px] text-[var(--berry-deep)]">
                   {item.statusLabel}
                 </span>
               </div>
@@ -53,11 +53,11 @@ export function TimelineSection() {
                 {item.title}
               </h3>
 
-              <p className="mt-2 max-w-[780px] text-[14.5px] leading-[1.75] text-[var(--muted-text)]">
+              <p className="mt-2 max-w-[780px] text-justify text-[14.5px] leading-[1.75] text-[var(--muted-text)]">
                 {item.description}
               </p>
 
-              <p className="font-mono-ui mt-4 text-[10.5px] text-[var(--muted-text)]">
+              <p className="font-mono-ui mt-4 text-[10.5px] text-[var(--forest)]">
                 {item.points.join(" · ")}
               </p>
             </article>
