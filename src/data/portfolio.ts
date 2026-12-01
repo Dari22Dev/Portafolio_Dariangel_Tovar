@@ -345,7 +345,6 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: "#1C572D",
     mark: "SI",
     visualType: "tickets",
-    liveUrl: "https://sistema-web-control-incidencias.vercel.app/",
     screenshots: [
       {
         src: "/images/projects/incidencias-1-panel.png",
@@ -441,19 +440,41 @@ export const PROJECTS: ProjectItem[] = [
     role: "UI/UX y desarrollo Full Stack",
     year: "En proceso",
     summary:
-      "Tienda online en desarrollo especializada en postres coreanos artesanales, con catálogo visual, carrito interactivo y experiencia cálida.",
+      "Tienda online en desarrollo especializada en postres coreanos artesanales (mochi, rollos de matcha, macarons coreanos y pasteles) con catálogo filtrable y carrito.",
     description:
-      "Comercio electrónico en proceso dedicado a la venta de postres coreanos artesanales (bento cakes, croffles, fresas con crema y ediciones especiales), cuidando la presentación visual de cada producto y un flujo de pedido claro e intuitivo.",
+      "Comercio electrónico en proceso inspirado en la estética de Seúl para la venta de postres coreanos artesanales como rollos de matcha, mochi, fatcarons, chiffon de lavanda y tartas de taro, con filtros por categoría, ficha de ingredientes y carrito de compras.",
     highlights: [
-      "Catálogo visual diseñado para destacar postres coreanos, sabores y presentaciones.",
-      "Carrito interactivo con gestión de cantidades y resumen claro del pedido.",
-      "Identidad visual dulce y ordenada enfocada en una experiencia de compra amigable.",
+      "Catálogo filtrable por categorías (Pasteles, Repostería, Bebidas) con precios y etiquetas destacadas.",
+      "Modal de ingredientes por producto y botón directo para añadir al carrito de compras.",
+      "Identidad visual dulce inspirada en la repostería coreana artesanal y el matcha ceremonial.",
     ],
     stack: ["E-commerce", "Next.js", "React", "TypeScript", "Supabase"],
     color: "#92E1A1",
     accentColor: "#1C572D",
     mark: "DC",
     visualType: "bakery",
+    screenshots: [
+      {
+        src: "/images/projects/dalkom-1-hero.jpg",
+        caption: "Portada principal: estética de Seúl y repostería artesanal",
+      },
+      {
+        src: "/images/projects/dalkom-2-especialidades.jpg",
+        caption: "Especialidades: Rollos de Matcha, Pastel de Fresa y Chiffon de Lavanda",
+      },
+      {
+        src: "/images/projects/dalkom-3-catalogo.jpg",
+        caption: "Catálogo completo con precios, vista de ingredientes y añadir al carrito",
+      },
+      {
+        src: "/images/projects/dalkom-4-reposteria.jpg",
+        caption: "Filtro de Repostería: Mochi, Macarons Coreanos, Durazno y Tarta de Taro",
+      },
+      {
+        src: "/images/projects/dalkom-5-mision.jpg",
+        caption: "Sección Nuestra Misión: estética coquette, matcha ceremonial y sostenibilidad",
+      },
+    ],
   },
 ];
 
