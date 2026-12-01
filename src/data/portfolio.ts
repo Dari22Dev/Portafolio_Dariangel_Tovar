@@ -326,26 +326,40 @@ export const PROJECTS: ProjectItem[] = [
     slotCode: "A2",
     name: "Sistema web para control de incidencias",
     shortName: "Incidencias",
-    category: "Gestión · Full stack",
+    category: "Auditoría · Web app",
     platform: "web",
     status: "completed",
     role: "Desarrollo Full Stack y UI",
-    year: "Proyecto académico",
+    year: "Proyecto web",
     summary:
-      "Plataforma web para registrar, priorizar y dar seguimiento estructurado a reportes e incidencias técnicas.",
+      "Plataforma web para auditoría quincenal de bonos nocturnos, feriados, domingos y ausencias mediante carga de reportes Excel.",
     description:
-      "Sistema orientado a organizar el ciclo completo de una incidencia: registro detallado, asignación de prioridad, seguimiento por estados y trazabilidad clara para usuarios y responsables.",
+      "Sistema web de Control Central de Incidencias orientado a automatizar la auditoría quincenal del personal: permite configurar sedes y valores de bonos por concepto, importar archivos Excel consolidados, revisar y filtrar incidencias detectadas y exportar reportes.",
     highlights: [
-      "Flujo de estados definido (abierta, en revisión y resuelta) con filtros rápidos.",
-      "Base de datos relacional para mantener historial y control de cada reporte.",
-      "Vistas ordenadas para consultar prioridades sin sobrecarga visual.",
+      "Carga y procesamiento de archivos Excel quincenales (.xlsx / .xls) por período de corte.",
+      "Configuración flexible de conceptos e incidencias (turno cierre, redoble, domingos, feriados y ausencias).",
+      "Tabla de auditoría con búsqueda, filtros por incidencia, historial persistente y exportación de reportes.",
     ],
-    stack: ["PHP", "PostgreSQL", "HTML", "CSS", "JavaScript"],
+    stack: ["JavaScript", "HTML", "CSS", "PostgreSQL", "Excel"],
     color: "#92E1A1",
     accentColor: "#1C572D",
     mark: "SI",
     visualType: "tickets",
     liveUrl: "https://sistema-web-control-incidencias.vercel.app/",
+    screenshots: [
+      {
+        src: "/images/projects/incidencias-1-panel.png",
+        caption: "Panel principal: período de corte y carga de reportes Excel",
+      },
+      {
+        src: "/images/projects/incidencias-2-config.png",
+        caption: "Configuración de conceptos, tipos internos y valores de bonos",
+      },
+      {
+        src: "/images/projects/incidencias-3-auditoria.png",
+        caption: "Tabla de auditoría filtrable por incidencia y fecha (datos sensibles censurados)",
+      },
+    ],
   },
   {
     number: "03",
