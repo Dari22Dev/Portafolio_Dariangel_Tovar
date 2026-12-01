@@ -276,20 +276,50 @@ export const PROJECTS: ProjectItem[] = [
     role: "Diseño UI y lógica matemática",
     year: "Proyecto académico",
     summary:
-      "Herramienta web para resolver modelos de optimización lineal con lectura clara de restricciones, método gráfico y resultados.",
+      "Herramienta web para resolver modelos de optimización lineal paso a paso por Método Gráfico, Método Simplex y Método de Dos Fases.",
     description:
-      "Aplicación web interactiva diseñada para formular y resolver problemas de programación lineal paso a paso, facilitando la interpretación de la función objetivo, restricciones, vértices y región factible.",
+      "Aplicación web interactiva desarrollada en JavaScript, HTML y CSS para formular y resolver problemas de programación lineal mediante tres algoritmos: Método Gráfico con región factible y vértices, Método Simplex iterativo y Método de Dos Fases con variables artificiales.",
     highlights: [
-      "Entrada guiada de función objetivo y restricciones con validación inmediata.",
-      "Resolución automatizada con visualización ordenada de la solución óptima.",
-      "Interfaz limpia enfocada en reducir errores de carga en ejercicios académicos.",
+      "Tres algoritmos completos: Método Gráfico 2D, Método Simplex y Método de Dos Fases.",
+      "Visualización interactiva de la región factible, puntos extremos y selección del vértice óptimo.",
+      "Tablas paso a paso con elemento pivote resaltado y explicación detallada de operaciones de fila.",
     ],
-    stack: ["TypeScript", "React", "CSS", "Algoritmos"],
+    stack: ["JavaScript", "HTML", "CSS", "Algoritmos"],
     color: "#B5FFC3",
     accentColor: "#1C572D",
     mark: "PL",
     visualType: "math",
     liveUrl: "https://calculadora-de-programacion-lineal.vercel.app/",
+    screenshots: [
+      {
+        src: "/images/projects/calc-pl-1-inicio.png",
+        caption: "Selector de algoritmo: Método Gráfico, Simplex y Dos Fases",
+      },
+      {
+        src: "/images/projects/calc-pl-2-grafico-config.png",
+        caption: "Configuración de función objetivo y restricciones (Método Gráfico)",
+      },
+      {
+        src: "/images/projects/calc-pl-3-region-factible.png",
+        caption: "Gráfico de región factible, vértices y punto óptimo",
+      },
+      {
+        src: "/images/projects/calc-pl-4-simplex-config.png",
+        caption: "Planteamiento de variables y restricciones (Método Simplex)",
+      },
+      {
+        src: "/images/projects/calc-pl-5-simplex-tabla.png",
+        caption: "Tabla Simplex iterativa con pivote y operaciones de fila",
+      },
+      {
+        src: "/images/projects/calc-pl-6-dos-fases-config.png",
+        caption: "Configuración de modelo para el Método de Dos Fases",
+      },
+      {
+        src: "/images/projects/calc-pl-7-dos-fases-tabla.png",
+        caption: "Fase 1: tabla de iteración y minimización de variables artificiales",
+      },
+    ],
   },
   {
     number: "02",

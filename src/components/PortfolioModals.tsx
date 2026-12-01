@@ -86,8 +86,8 @@ export function ProjectDialog({
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
 
-          {/* Visual Showcase: Mobile Phone Carousel OR Clean Browser Preview */}
-          {hasCarousel && currentShot ? (
+          {/* Visual Showcase: Mobile Phone Carousel, Desktop Web Carousel, OR Fallback Preview */}
+          {hasCarousel && currentShot && project.platform === "mobile" ? (
             <div
               className="relative overflow-hidden rounded-[18px] border border-[#eeddb4] bg-gradient-to-b from-[#fffaf0] via-[#fff6db] to-[#fef1c7] px-4 py-5"
               onTouchStart={(e) => {
@@ -176,6 +176,97 @@ export function ProjectDialog({
                       idx === slideIdx
                         ? "w-5 bg-[#b87b00]"
                         : "w-2 bg-[#d9bf82] hover:bg-[#c9a85d]"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : hasCarousel && currentShot ? (
+            <div
+              className="relative overflow-hidden rounded-[18px] border border-[#cde6d0] bg-gradient-to-b from-[#f5fff7] to-[#eefaf0] px-3 py-4 sm:px-4"
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartX.current === null) return;
+                const delta =
+                  (e.changedTouches[0]?.clientX ?? touchStartX.current) -
+                  touchStartX.current;
+                if (Math.abs(delta) > 40) {
+                  setSlideIdx((prev) =>
+                    delta < 0
+                      ? (prev + 1) % screenshots.length
+                      : (prev - 1 + screenshots.length) % screenshots.length
+                  );
+                }
+                touchStartX.current = null;
+              }}
+            >
+              {/* Browser Header Bar */}
+              <div className="mb-2.5 flex items-center justify-between pr-9 text-[10px]">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#f784b4]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#ffe4a8]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#92e1a1]" />
+                </div>
+                <span className="font-mono-ui font-medium text-[var(--forest)]">
+                  {slideIdx + 1} / {screenshots.length}
+                </span>
+              </div>
+
+              {/* Desktop Screenshot Frame + Prev/Next Controls */}
+              <div className="relative overflow-hidden rounded-[12px] border border-[#dceadd] bg-white shadow-[0_8px_22px_rgba(28,87,45,0.08)]">
+                <div className="relative aspect-[16/10] w-full bg-white">
+                  <Image
+                    key={currentShot.src}
+                    src={currentShot.src}
+                    alt={`${project.name} — ${currentShot.caption}`}
+                    fill
+                    sizes="(max-width: 640px) 92vw, 460px"
+                    className="object-contain p-1"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIdx(
+                      (prev) => (prev - 1 + screenshots.length) % screenshots.length
+                    )
+                  }
+                  aria-label="Captura anterior"
+                  className="absolute top-1/2 left-2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[#d6e8d9] bg-white/95 text-[var(--plum)] shadow-sm transition-all hover:scale-105 hover:bg-white"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIdx((prev) => (prev + 1) % screenshots.length)
+                  }
+                  aria-label="Siguiente captura"
+                  className="absolute top-1/2 right-2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[#d6e8d9] bg-white/95 text-[var(--plum)] shadow-sm transition-all hover:scale-105 hover:bg-white"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="mt-3 text-center text-[12px] font-medium text-[var(--forest)]">
+                {currentShot.caption}
+              </p>
+              <div className="mt-2 flex items-center justify-center gap-1.5">
+                {screenshots.map((shot, idx) => (
+                  <button
+                    key={shot.src}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`Ver captura ${idx + 1}: ${shot.caption}`}
+                    aria-current={idx === slideIdx ? "true" : undefined}
+                    className={`h-2 cursor-pointer rounded-full transition-all ${
+                      idx === slideIdx
+                        ? "w-5 bg-[var(--forest)]"
+                        : "w-2 bg-[#b7d9be] hover:bg-[var(--matcha)]"
                     }`}
                   />
                 ))}
