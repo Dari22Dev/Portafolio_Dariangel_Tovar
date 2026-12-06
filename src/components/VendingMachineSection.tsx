@@ -177,9 +177,6 @@ export function VendingMachineSection({
       {/* Section Heading + View Mode Switch */}
       <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono-ui mb-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--rose-mid)]">
-            04 · portafolio interactivo
-          </p>
           <h2
             id="machine-title"
             className="font-display text-[26px] font-bold leading-tight tracking-[-0.02em] text-[var(--matcha-ink)] sm:text-[32px]"
@@ -454,10 +451,25 @@ export function VendingMachineSection({
                     })}
                   </div>
 
-                  {/* Brief Preview */}
-                  <p className="hidden line-clamp-2 text-justify text-[11px] leading-snug text-[var(--muted-text)] md:block">
-                    {selected.summary}
-                  </p>
+                  {/* Fixed-Height Summary Area: Grid-stacks all summaries so the machine takes the exact height of the longest text and NEVER shifts between projects */}
+                  <div className="hidden items-start md:grid">
+                    {PROJECTS.map((proj) => {
+                      const isCurrent = proj.number === selected.number;
+                      return (
+                        <p
+                          key={proj.number}
+                          aria-hidden={!isCurrent || undefined}
+                          className={`col-start-1 row-start-1 text-justify text-[11px] leading-[1.45] text-[var(--muted-text)] transition-opacity duration-150 ${
+                            isCurrent
+                              ? "opacity-100"
+                              : "pointer-events-none invisible select-none opacity-0"
+                          }`}
+                        >
+                          {proj.summary}
+                        </p>
+                      );
+                    })}
+                  </div>
 
                   {/* Clickable "INSERT COIN" Slot */}
                   <button

@@ -37,33 +37,36 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
 
   // Initialize relaxing ambient Web Audio soundscape + auto-unlock on first user gesture
   useEffect(() => {
-    const sound = new IntroSoundscape();
+    const sound = new IntroSoundscape((running) => {
+      setSoundPlaying(running);
+    });
     audioRef.current = sound;
 
     const tryStartAudio = () => {
-      if (!sound.isEnabled()) return;
-      void sound.start().then((ok) => {
-        if (ok) setSoundPlaying(true);
-      });
+      if (!sound.isEnabled() || sound.isRunning()) return;
+      void sound.start();
     };
 
-    // Attempt immediate autoplay if browser allows it
+    // Attempt immediate autoplay right on load
     tryStartAudio();
 
-    // Seamlessly start ambient sound on first user gesture if autoplay was deferred
-    const onFirstGesture = () => {
-      tryStartAudio();
-    };
-
-    window.addEventListener("pointerdown", onFirstGesture, { passive: true });
-    window.addEventListener("keydown", onFirstGesture, { passive: true });
-    window.addEventListener("touchstart", onFirstGesture, { passive: true });
+    // Seamlessly unlock on the very first tap/click/key anywhere in the window if browser deferred autoplay
+    const unlockEvents: (keyof WindowEventMap)[] = [
+      "pointerdown",
+      "pointerup",
+      "click",
+      "touchstart",
+      "keydown",
+    ];
+    for (const evt of unlockEvents) {
+      window.addEventListener(evt, tryStartAudio, { capture: true, passive: true });
+    }
 
     return () => {
-      window.removeEventListener("pointerdown", onFirstGesture);
-      window.removeEventListener("keydown", onFirstGesture);
-      window.removeEventListener("touchstart", onFirstGesture);
-      sound.fadeOutAndDispose(350);
+      for (const evt of unlockEvents) {
+        window.removeEventListener(evt, tryStartAudio, { capture: true });
+      }
+      sound.fadeOutAndDispose(320);
       audioRef.current = null;
     };
   }, []);
@@ -71,6 +74,14 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
   const handleToggleSound = useCallback(async () => {
     const sound = audioRef.current;
     if (!sound) return;
+
+    // If enabled on load but browser suspended autoplay, clicking the sound button starts it!
+    if (soundEnabled && !sound.isRunning()) {
+      const started = await sound.start();
+      setSoundPlaying(started);
+      return;
+    }
+
     const next = !soundEnabled;
     setSoundEnabled(next);
     const running = await sound.setEnabled(next);
@@ -309,7 +320,11 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
             <VolumeX className="h-3.5 w-3.5 text-[#4A2B29]/60" aria-hidden="true" />
           )}
           <span className="hidden sm:inline">
-            {soundEnabled ? "Sonido" : "Silencio"}
+            {!soundEnabled
+              ? "Silencio"
+              : soundPlaying
+                ? "Sonido"
+                : "Activar sonido"}
           </span>
         </button>
 

@@ -1051,9 +1051,6 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
       aria-labelledby="tech-title"
     >
       <div className="mb-5 flex flex-col gap-2 sm:mb-6">
-        <p className="font-mono-ui text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--rose-mid)]">
-          02 · caja de herramientas
-        </p>
         <h2
           id="tech-title"
           className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--matcha-ink)] sm:text-[36px]"

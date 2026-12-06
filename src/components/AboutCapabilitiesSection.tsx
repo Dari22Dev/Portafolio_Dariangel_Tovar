@@ -7,9 +7,6 @@ export function AboutCapabilitiesSection() {
       className="scroll-mt-24 border-t border-[var(--border)] py-12 sm:py-14"
       aria-labelledby="about-title"
     >
-      <p className="font-mono-ui mb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--matcha-ink)]">
-        01 · perfil
-      </p>
       <h2
         id="about-title"
         className="font-display mb-4 text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--rose-mid)] sm:text-[36px]"
