@@ -18,25 +18,25 @@ const CELL_SIZE = 100;
 const BOARD_W = BOARD_COLS * CELL_SIZE; // 900
 const BOARD_H = BOARD_ROWS * CELL_SIZE; // 500
 const NUM_SPINE = 36;
-const MAIN_BODY_END_IDX = 23; // uniform thickness from neck (0) to ~66% of body
-const TAIL_SEGMENTS = NUM_SPINE - 1 - MAIN_BODY_END_IDX; // 12 tapered tail segments
+const MAIN_BODY_END_IDX = 22; // uniform thickness from neck to ~63% of body
+const TAIL_SEGMENTS = NUM_SPINE - 1 - MAIN_BODY_END_IDX; // 13 smooth tapered tail segments
 const SPOT_COUNT = 7;
-const CORNER_FILLET = 46;
-const SNAKE_SPEED = 395; // brisk, agile px per second
-const BASE_LENGTH = 230; // slender, agile length
-const MAX_EXTRA_LENGTH = 90;
+const CORNER_FILLET = 48;
+const SNAKE_SPEED = 235; // calm, natural, organic speed (px/sec)
+const BASE_LENGTH = 230;
+const MAX_EXTRA_LENGTH = 85;
 
-// Sleek, smaller proportions with crisp 3px #6D3B3B outline
+// Sleek proportions with crisp 3px #6D3B3B outline
 const BODY_OUTER_W = 26;
 const BODY_INNER_W = 20;
 const TAIL_TIP_OUTER_W = 9;
 const TAIL_TIP_INNER_W = 5;
 
-// Procedural organic kawaii head paths (merged seamlessly into neck)
+// Symmetrical top-down organic kawaii head (never flips or squishes at any angle 0-360°)
 const HEAD_OUTER_PATH =
-  "M -7 -12.5 C 4 -15.5, 19 -13, 23.5 -4.8 C 25.6 -1, 25.6 1, 23.5 4.8 C 19 13, 4 15.5, -7 12.5 C -14 10.5, -15 -10.5, -7 -12.5 Z";
+  "M -8 -13 C 3 -16.5, 19 -14.5, 24.5 -5.5 C 26.8 -1.4, 26.8 1.4, 24.5 5.5 C 19 14.5, 3 16.5, -8 13 C -14 11, -14.5 -11, -8 -13 Z";
 const HEAD_INNER_PATH =
-  "M -6.5 -9.5 C 3.5 -12.2, 16.5 -10, 20.5 -3.6 C 22.2 -0.6, 22.2 0.6, 20.5 3.6 C 16.5 10, 3.5 12.2, -6.5 9.5 C -12.5 8, -13 -8, -6.5 -9.5 Z";
+  "M -7.5 -10 C 3 -13.2, 16.5 -11.4, 21.3 -4.1 C 23.3 -0.9, 23.3 0.9, 21.3 4.1 C 16.5 11.4, 3 13.2, -7.5 10 C -12.5 8.4, -12.8 -8.4, -7.5 -10 Z";
 
 interface Vec2 {
   x: number;
@@ -141,6 +141,7 @@ function chooseNextPath(
 
   const tryTarget = (idx: number, useSoftBlock: boolean) => {
     const target = TECHNOLOGIES[idx].position;
+    if (target.x === headCell.x && target.y === headCell.y) return null;
     const p = findBfsPath(headCell, target, useSoftBlock ? softBlocked : new Set());
     return p && p.length > 0 ? { techIndex: idx, path: p } : null;
   };
@@ -166,6 +167,48 @@ function chooseNextPath(
     }
   }
   return best;
+}
+
+/**
+ * Picks a smooth 4-cell roaming path through open meadow tiles (no pines, no U-turns)
+ * so the snake keeps gliding gracefully between cycles instead of freezing abruptly.
+ */
+function buildRoamPath(headCell: GridPoint, prevCell: GridPoint, steps = 4): GridPoint[] {
+  const path: GridPoint[] = [];
+  let cur = { ...headCell };
+  let prev = { ...prevCell };
+  const visited = new Set<string>([keyOf(cur)]);
+
+  for (let s = 0; s < steps; s++) {
+    const curDx = cur.x - prev.x;
+    const curDy = cur.y - prev.y;
+
+    const candidates = DIRECTIONS.map((d) => ({
+      cell: { x: cur.x + d.x, y: cur.y + d.y },
+      straight: d.x === curDx && d.y === curDy ? 1 : 0,
+      isBack: cur.x + d.x === prev.x && cur.y + d.y === prev.y,
+    })).filter((c) => inBounds(c.cell) && !PINE_SET.has(keyOf(c.cell)));
+
+    const preferred = candidates.filter((c) => !c.isBack && !visited.has(keyOf(c.cell)));
+    const nonBack = candidates.filter((c) => !c.isBack);
+    const pool = preferred.length > 0 ? preferred : nonBack.length > 0 ? nonBack : candidates;
+    if (pool.length === 0) break;
+
+    // Slightly favor continuing forward or gently turning toward center of board
+    pool.sort((a, b) => {
+      const distA = Math.hypot(a.cell.x - 4, a.cell.y - 2) - a.straight * 0.6;
+      const distB = Math.hypot(b.cell.x - 4, b.cell.y - 2) - b.straight * 0.6;
+      return distA - distB;
+    });
+
+    const chosen = pool[0].cell;
+    path.push(chosen);
+    visited.add(keyOf(chosen));
+    prev = cur;
+    cur = chosen;
+  }
+
+  return path;
 }
 
 function buildFilletedPoints(
@@ -270,12 +313,12 @@ function sampleTrail(trail: Vec2[], count: number, targetLen: number): Vec2[] {
   return out;
 }
 
-function relaxSpine(pts: Vec2[], passes = 5): Vec2[] {
+function relaxSpine(pts: Vec2[], passes = 7): Vec2[] {
   let cur = pts.map((p) => ({ ...p }));
   for (let pass = 0; pass < passes; pass++) {
     const next = cur.map((p) => ({ ...p }));
     for (let i = 1; i < cur.length - 1; i++) {
-      const weight = i === 1 ? 0.25 : 0.45;
+      const weight = i === 1 ? 0.25 : 0.48;
       const avgX = (cur[i - 1].x + cur[i + 1].x) * 0.5;
       const avgY = (cur[i - 1].y + cur[i + 1].y) * 0.5;
       next[i].x = cur[i].x + (avgX - cur[i].x) * weight;
@@ -286,18 +329,22 @@ function relaxSpine(pts: Vec2[], passes = 5): Vec2[] {
   return cur;
 }
 
-function pointsToCatmullRomPath(pts: Vec2[]): string {
-  if (pts.length < 2) return "";
-  if (pts.length === 2) {
-    return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[1].x.toFixed(1)} ${pts[1].y.toFixed(1)}`;
-  }
-
-  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+/**
+ * Converts a sub-range [startIdx..endIdx] of the full spine into a Catmull-Rom Cubic Bézier path
+ * using the full spine's neighbor points for true C1 continuity across the body-to-tail seam.
+ */
+function spineRangeToCatmullRom(
+  spine: Vec2[],
+  startIdx: number,
+  endIdx: number
+): string {
+  if (endIdx <= startIdx || spine.length < 2) return "";
+  let d = `M ${spine[startIdx].x.toFixed(1)} ${spine[startIdx].y.toFixed(1)}`;
+  for (let i = startIdx; i < endIdx; i++) {
+    const p0 = spine[Math.max(0, i - 1)];
+    const p1 = spine[i];
+    const p2 = spine[i + 1];
+    const p3 = spine[Math.min(spine.length - 1, i + 2)];
 
     const cp1x = p1.x + (p2.x - p0.x) / 6;
     const cp1y = p1.y + (p2.y - p0.y) / 6;
@@ -400,7 +447,7 @@ export function TechSnakeSection() {
   const headDetailGroupRef = useRef<SVGGElement | null>(null);
   const tongueGroupRef = useRef<SVGGElement | null>(null);
   const openEyeGroupRef = useRef<SVGGElement | null>(null);
-  const happyEyeRef = useRef<SVGPathElement | null>(null);
+  const happyEyeGroupRef = useRef<SVGGElement | null>(null);
   const tailGroupRef = useRef<SVGGElement | null>(null);
 
   const engineRef = useRef({
@@ -409,17 +456,17 @@ export function TechSnakeSection() {
     prevCell: { ...INITIAL_SNAKE[1] },
     remaining: TECHNOLOGIES.map((_, idx) => idx),
     collectedCount: 0,
+    displayLength: BASE_LENGTH,
     preferredTarget: null as number | null,
     currentTarget: null as number | null,
     pathPoints: [] as Vec2[],
     pathIndex: 0,
     heading: 0,
-    flipY: 1,
     slitherPhase: 0,
     biteTimer: 0,
     tongueTimer: 0,
     blinkTimer: 2.2,
-    pauseTimer: 0,
+    respawnTimer: 0,
     pickupCounter: 0,
   });
 
@@ -454,14 +501,12 @@ export function TechSnakeSection() {
     const eng = engineRef.current;
 
     const renderSnakeGeometry = () => {
-      const targetLen =
-        BASE_LENGTH + (eng.collectedCount / TECHNOLOGIES.length) * MAX_EXTRA_LENGTH;
-      const sampled = sampleTrail(eng.trail, NUM_SPINE, targetLen);
+      const sampled = sampleTrail(eng.trail, NUM_SPINE, eng.displayLength);
       if (sampled.length < 6) return;
 
-      const relaxed = relaxSpine(sampled, 5);
+      const relaxed = relaxSpine(sampled, 7);
 
-      // Gentle serpentine slither along the entire spine (including subtle head sway)
+      // Smooth organic serpentine wave along the full body
       const spine: Vec2[] = relaxed.map((pt, i) => {
         const t = i / (relaxed.length - 1);
         const prev = relaxed[Math.max(0, i - 1)];
@@ -472,7 +517,7 @@ export function TechSnakeSection() {
         const nx = -dy / len;
         const ny = dx / len;
         const envelope = Math.sin(t * Math.PI) * Math.min(1, 0.25 + t * 2.8);
-        const wave = Math.sin(eng.slitherPhase - t * 7.8) * 5.2 * envelope;
+        const wave = Math.sin(eng.slitherPhase - t * 7.6) * 5.0 * envelope;
         return {
           x: pt.x + nx * wave,
           y: pt.y + ny * wave,
@@ -493,30 +538,18 @@ export function TechSnakeSection() {
         normals.push({ x: -ty, y: tx });
       }
 
-      // Main uniform body path
-      const mainPts = spine.slice(0, MAIN_BODY_END_IDX + 1);
-      const mainD = pointsToCatmullRomPath(mainPts);
+      // Main uniform body path with C1 continuity into tail[0]
+      const mainD = spineRangeToCatmullRom(spine, 0, MAIN_BODY_END_IDX);
 
       shadowMainRef.current?.setAttribute("d", mainD);
       outlineMainRef.current?.setAttribute("d", mainD);
       fillMainRef.current?.setAttribute("d", mainD);
       maskMainRef.current?.setAttribute("d", mainD);
 
-      // Gradual tail taper
+      // Smooth gradual tail taper (exact C1 tangent continuity with mainD)
       for (let k = 0; k < TAIL_SEGMENTS; k++) {
         const i0 = MAIN_BODY_END_IDX + k;
-        const i1 = Math.min(spine.length - 1, i0 + 1);
-        const p0 = spine[Math.max(0, i0 - 1)];
-        const p1 = spine[i0];
-        const p2 = spine[i1];
-        const p3 = spine[Math.min(spine.length - 1, i1 + 1)];
-
-        const cp1x = p1.x + (p2.x - p0.x) / 6;
-        const cp1y = p1.y + (p2.y - p0.y) / 6;
-        const cp2x = p2.x - (p3.x - p1.x) / 6;
-        const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-        const segD = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        const segD = spineRangeToCatmullRom(spine, i0, Math.min(spine.length - 1, i0 + 1));
 
         const u = smoothstep((k + 0.5) / TAIL_SEGMENTS);
         const outerW = BODY_OUTER_W - (BODY_OUTER_W - TAIL_TIP_OUTER_W) * u;
@@ -544,33 +577,15 @@ export function TechSnakeSection() {
         }
       }
 
-      // Internal details clipped to inner body mask
-      const bellySign = eng.flipY >= 0 ? -1 : 1;
-      const bellyPts: Vec2[] = [];
-      const highlightPts: Vec2[] = [];
-
-      for (let i = 1; i < spine.length - 3; i++) {
-        const u =
-          i <= MAIN_BODY_END_IDX
-            ? 0
-            : smoothstep((i - MAIN_BODY_END_IDX) / TAIL_SEGMENTS);
-        const halfInner = (BODY_INNER_W - (BODY_INNER_W - TAIL_TIP_INNER_W) * u) * 0.5;
-        bellyPts.push({
-          x: spine[i].x + normals[i].x * (halfInner * 0.56 * bellySign),
-          y: spine[i].y + normals[i].y * (halfInner * 0.56 * bellySign),
-        });
-        highlightPts.push({
-          x: spine[i].x - normals[i].x * (halfInner * 0.42 * bellySign),
-          y: spine[i].y - normals[i].y * (halfInner * 0.42 * bellySign),
-        });
-      }
-
-      bellyPathRef.current?.setAttribute("d", pointsToCatmullRomPath(bellyPts));
+      // Centered top-down dorsal sheen + soft inner cream shading
+      const fullInnerD = spineRangeToCatmullRom(spine, 1, spine.length - 4);
+      bellyPathRef.current?.setAttribute("d", fullInnerD);
       highlightPathRef.current?.setAttribute(
         "d",
-        pointsToCatmullRomPath(highlightPts.slice(1, -2))
+        spineRangeToCatmullRom(spine, 2, spine.length - 6)
       );
 
+      // Symmetrical alternating dorsal spots along the smooth spine
       for (let s = 0; s < SPOT_COUNT; s++) {
         const el = spotRefs.current[s];
         if (!el) continue;
@@ -585,11 +600,11 @@ export function TechSnakeSection() {
             : smoothstep((idx - MAIN_BODY_END_IDX) / TAIL_SEGMENTS);
         const halfInner = (BODY_INNER_W - (BODY_INNER_W - TAIL_TIP_INNER_W) * u) * 0.5;
         const angleDeg = (Math.atan2(tan.y, tan.x) * 180) / Math.PI;
-        const offset = s % 2 === 0 ? -0.4 : -0.14;
-        const cx = pt.x + norm.x * halfInner * offset * -bellySign;
-        const cy = pt.y + norm.y * halfInner * offset * -bellySign;
-        const rx = halfInner * (s % 2 === 0 ? 0.58 : 0.42);
-        const ry = halfInner * (s % 2 === 0 ? 0.34 : 0.26);
+        const sideOffset = s % 2 === 0 ? 0.24 : -0.24;
+        const cx = pt.x + norm.x * halfInner * sideOffset;
+        const cy = pt.y + norm.y * halfInner * sideOffset;
+        const rx = halfInner * (s % 2 === 0 ? 0.54 : 0.42);
+        const ry = halfInner * (s % 2 === 0 ? 0.34 : 0.28);
 
         el.setAttribute("cx", cx.toFixed(1));
         el.setAttribute("cy", cy.toFixed(1));
@@ -601,43 +616,41 @@ export function TechSnakeSection() {
         );
       }
 
-      // Scaled Rattle Tail
+      // Scaled Rattle Tail aligned smoothly with the final tail tangent
       const tailEnd = spine[spine.length - 1];
       const tailPrev = spine[spine.length - 4];
       const tailAngle =
         (Math.atan2(tailEnd.y - tailPrev.y, tailEnd.x - tailPrev.x) * 180) / Math.PI +
-        Math.sin(eng.slitherPhase * 2.2) * 5;
+        Math.sin(eng.slitherPhase * 2.2) * 4.5;
       tailGroupRef.current?.setAttribute(
         "transform",
         `translate(${tailEnd.x.toFixed(1)} ${tailEnd.y.toFixed(1)}) rotate(${tailAngle.toFixed(1)})`
       );
 
-      // Unified Procedural Organic Head (moves & bends naturally with neck)
+      // Symmetrical Top-Down Kawaii Head (NEVER squishes or flips!)
       const headPos = spine[0];
-      const swayDeg = Math.sin(eng.slitherPhase) * 4.5;
+      const swayDeg = Math.sin(eng.slitherPhase) * 4.0;
       const headDeg = (eng.heading * 180) / Math.PI + swayDeg;
-      const flipScale =
-        eng.flipY >= 0 ? Math.max(0.24, eng.flipY) : Math.min(-0.24, eng.flipY);
 
       let biteSx = 1;
       let biteSy = 1;
       if (eng.biteTimer > 0) {
         const p = 1 - eng.biteTimer / 0.34;
-        biteSx = 1 + Math.sin(p * Math.PI) * 0.14;
-        biteSy = 1 - Math.sin(p * Math.PI) * 0.1;
+        biteSx = 1 + Math.sin(p * Math.PI) * 0.13;
+        biteSy = 1 - Math.sin(p * Math.PI) * 0.08;
       } else {
         const breathe = 1 + Math.sin(eng.slitherPhase * 0.7) * 0.02;
         biteSx = breathe;
         biteSy = 2 - breathe;
       }
 
-      const headTransform = `translate(${headPos.x.toFixed(1)} ${headPos.y.toFixed(1)}) rotate(${headDeg.toFixed(1)}) scale(${biteSx.toFixed(3)} ${(flipScale * biteSy).toFixed(3)})`;
+      const headTransform = `translate(${headPos.x.toFixed(1)} ${headPos.y.toFixed(1)}) rotate(${headDeg.toFixed(1)}) scale(${biteSx.toFixed(3)} ${biteSy.toFixed(3)})`;
       headShadowGroupRef.current?.setAttribute("transform", headTransform);
       headOutlineGroupRef.current?.setAttribute("transform", headTransform);
       headFillGroupRef.current?.setAttribute("transform", headTransform);
       headDetailGroupRef.current?.setAttribute("transform", headTransform);
 
-      // Animated Forked Tongue (extends cleanly when eating or approaching food)
+      // Animated Forked Tongue straight ahead from the snout
       let tongueExt = 0;
       if (eng.tongueTimer > 0) {
         const p = 1 - eng.tongueTimer / 0.42;
@@ -655,34 +668,37 @@ export function TechSnakeSection() {
 
       if (tongueGroupRef.current) {
         if (tongueExt > 0.04) {
-          const wiggle = Math.sin(eng.slitherPhase * 5.5) * 2.2 * tongueExt;
-          tongueGroupRef.current.setAttribute("opacity", Math.min(1, tongueExt * 1.4).toFixed(2));
+          const wiggle = Math.sin(eng.slitherPhase * 5.5) * 1.8 * tongueExt;
+          tongueGroupRef.current.setAttribute(
+            "opacity",
+            Math.min(1, tongueExt * 1.4).toFixed(2)
+          );
           tongueGroupRef.current.setAttribute(
             "transform",
-            `translate(${(tongueExt * 6).toFixed(2)} ${wiggle.toFixed(2)}) scale(${(0.35 + tongueExt * 0.75).toFixed(3)} 1)`
+            `translate(${(tongueExt * 5.5).toFixed(2)} ${wiggle.toFixed(2)}) scale(${(0.35 + tongueExt * 0.75).toFixed(3)} 1)`
           );
         } else {
           tongueGroupRef.current.setAttribute("opacity", "0");
         }
       }
 
-      // Expressive Eye: Happy ^ ^ when eating, smooth natural blink otherwise
+      // Expressive Dual Eyes: Happy ^ ^ when eating, natural blink otherwise
       const isHappy = eng.biteTimer > 0.04;
-      if (openEyeGroupRef.current && happyEyeRef.current) {
+      if (openEyeGroupRef.current && happyEyeGroupRef.current) {
         if (isHappy) {
           openEyeGroupRef.current.setAttribute("opacity", "0");
-          happyEyeRef.current.setAttribute("opacity", "1");
+          happyEyeGroupRef.current.setAttribute("opacity", "1");
         } else {
-          happyEyeRef.current.setAttribute("opacity", "0");
+          happyEyeGroupRef.current.setAttribute("opacity", "0");
           openEyeGroupRef.current.setAttribute("opacity", "1");
-          let eyeScaleY = 1;
+          let eyeScaleX = 1;
           if (eng.blinkTimer < 0.14) {
             const bp = eng.blinkTimer / 0.14;
-            eyeScaleY = Math.max(0.12, Math.abs(bp * 2 - 1));
+            eyeScaleX = Math.max(0.14, Math.abs(bp * 2 - 1));
           }
           openEyeGroupRef.current.setAttribute(
             "transform",
-            `translate(6 -3.2) scale(1 ${eyeScaleY.toFixed(3)}) translate(-6 3.2)`
+            `translate(7.5 0) scale(${eyeScaleX.toFixed(3)} 1) translate(-7.5 0)`
           );
         }
       }
@@ -695,10 +711,20 @@ export function TechSnakeSection() {
     let lastTime = performance.now();
 
     const planNextLeg = () => {
+      // If all technologies were collected, keep gliding naturally on a roam path
+      // until respawnTimer finishes (zero abrupt stop or teleport!)
       if (eng.remaining.length === 0) {
-        eng.pauseTimer = 1.6;
+        if (eng.respawnTimer <= 0) {
+          eng.respawnTimer = 1.6;
+        }
         eng.currentTarget = null;
         setActiveTechIndex(null);
+        const roamCells = buildRoamPath(eng.headCell, eng.prevCell, 4);
+        if (roamCells.length > 0) {
+          const built = buildFilletedPoints(eng.trail[0], roamCells);
+          eng.pathPoints = built.pts;
+          eng.pathIndex = 0;
+        }
         return;
       }
 
@@ -710,14 +736,12 @@ export function TechSnakeSection() {
       );
 
       if (!plan) {
-        eng.remaining = TECHNOLOGIES.map((_, idx) => idx);
-        eng.collectedCount = 0;
-        eng.preferredTarget = null;
-        eng.headCell = { ...INITIAL_SNAKE[0] };
-        eng.prevCell = { ...INITIAL_SNAKE[1] };
-        eng.trail = buildInitialTrail();
-        setCollected([]);
-        setRemaining([...eng.remaining]);
+        const roamCells = buildRoamPath(eng.headCell, eng.prevCell, 3);
+        if (roamCells.length > 0) {
+          const built = buildFilletedPoints(eng.trail[0], roamCells);
+          eng.pathPoints = built.pts;
+          eng.pathIndex = 0;
+        }
         return;
       }
 
@@ -742,7 +766,7 @@ export function TechSnakeSection() {
         return;
       }
 
-      eng.slitherPhase += dt * 5.2;
+      eng.slitherPhase += dt * 4.8;
       if (eng.biteTimer > 0) eng.biteTimer = Math.max(0, eng.biteTimer - dt);
       if (eng.tongueTimer > 0) eng.tongueTimer = Math.max(0, eng.tongueTimer - dt);
 
@@ -751,9 +775,19 @@ export function TechSnakeSection() {
         eng.blinkTimer = 3.0 + Math.random() * 2.2;
       }
 
-      if (eng.pauseTimer > 0) {
-        eng.pauseTimer -= dt;
-        if (eng.pauseTimer <= 0) {
+      // Smoothly ease snake length so growing and resetting between rounds never snaps
+      const desiredLength =
+        eng.respawnTimer > 0
+          ? BASE_LENGTH
+          : BASE_LENGTH + (eng.collectedCount / TECHNOLOGIES.length) * MAX_EXTRA_LENGTH;
+      eng.displayLength +=
+        (desiredLength - eng.displayLength) * Math.min(1, dt * 3.2);
+
+      // Natural seamless cycle restart while snake keeps gliding!
+      if (eng.respawnTimer > 0) {
+        eng.respawnTimer -= dt;
+        if (eng.respawnTimer <= 0) {
+          eng.respawnTimer = 0;
           eng.remaining = TECHNOLOGIES.map((_, idx) => idx);
           eng.collectedCount = 0;
           eng.preferredTarget = null;
@@ -762,9 +796,6 @@ export function TechSnakeSection() {
           setPickupBurst(null);
           planNextLeg();
         }
-        renderSnakeGeometry();
-        rafId = window.requestAnimationFrame(tick);
-        return;
       }
 
       let budget = SNAKE_SPEED * dt;
@@ -829,10 +860,7 @@ export function TechSnakeSection() {
           eng.trail.unshift({ x: nx, y: ny });
 
           const desiredHeading = Math.atan2(dy, dx);
-          eng.heading = lerpAngle(eng.heading, desiredHeading, Math.min(1, dt * 14));
-
-          const desiredFlip = Math.cos(eng.heading) < -0.15 ? -1 : 1;
-          eng.flipY += (desiredFlip - eng.flipY) * Math.min(1, dt * 11);
+          eng.heading = lerpAngle(eng.heading, desiredHeading, Math.min(1, dt * 13));
 
           budget = 0;
         }
@@ -863,6 +891,7 @@ export function TechSnakeSection() {
     const eng = engineRef.current;
     eng.remaining = TECHNOLOGIES.map((_, idx) => idx);
     eng.collectedCount = 0;
+    eng.displayLength = BASE_LENGTH;
     eng.preferredTarget = null;
     eng.currentTarget = null;
     eng.headCell = { ...INITIAL_SNAKE[0] };
@@ -871,8 +900,7 @@ export function TechSnakeSection() {
     eng.pathPoints = [];
     eng.pathIndex = 0;
     eng.heading = 0;
-    eng.flipY = 1;
-    eng.pauseTimer = 0;
+    eng.respawnTimer = 0;
     eng.biteTimer = 0;
     eng.tongueTimer = 0;
     setCollected([]);
@@ -1004,7 +1032,7 @@ export function TechSnakeSection() {
             backgroundSize: "11.1111% 20%, 11.1111% 20%, 100% 100%, 100% 100%",
           }}
         >
-          {/* 4 Pine tree obstacles */}
+          {/* 8 Pine tree obstacles */}
           {PINE_POSITIONS.map((pos, i) => (
             <span
               key={`pine-${i}`}
@@ -1050,7 +1078,7 @@ export function TechSnakeSection() {
             );
           })}
 
-          {/* Eaten tile shrink + Golden-Yellow Sparkle Star Burst */}
+          {/* Eaten tile shrink + Golden-Yellow Sparkle Star Burst + Tech Name */}
           {pickupBurst && (
             <>
               <span
@@ -1160,7 +1188,7 @@ export function TechSnakeSection() {
               </mask>
             </defs>
 
-            {/* Layer 0: Soft contact shadow (body + tail + fused head) */}
+            {/* Layer 0: Soft contact shadow */}
             <g transform="translate(0 5)" opacity="0.14">
               <g
                 fill="none"
@@ -1195,7 +1223,7 @@ export function TechSnakeSection() {
               />
             </g>
 
-            {/* Layer 2: Continuous #6D3B3B outline (body + tail + seamlessly fused head) */}
+            {/* Layer 2: Continuous #6D3B3B outline (body + C1 tail + fused symmetrical head) */}
             <g
               fill="none"
               stroke="#6D3B3B"
@@ -1216,7 +1244,7 @@ export function TechSnakeSection() {
               <path d={HEAD_OUTER_PATH} fill="#6D3B3B" />
             </g>
 
-            {/* Layer 3: Seamless pastel pink inner body + head fill (zero neck seam) */}
+            {/* Layer 3: Seamless pastel pink inner body + head fill */}
             <g
               fill="none"
               stroke="url(#snake-body-grad)"
@@ -1243,12 +1271,12 @@ export function TechSnakeSection() {
                 ref={bellyPathRef}
                 fill="none"
                 stroke="#FFF3EF"
-                strokeWidth="8.5"
+                strokeWidth="7.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                opacity="0.82"
+                opacity="0.65"
               />
-              <g fill="#FDA3B8" opacity="0.84">
+              <g fill="#FDA3B8" opacity="0.82">
                 {Array.from({ length: SPOT_COUNT }).map((_, i) => (
                   <ellipse
                     key={`spot-${i}`}
@@ -1262,68 +1290,62 @@ export function TechSnakeSection() {
                 ref={highlightPathRef}
                 fill="none"
                 stroke="#FFF9F7"
-                strokeWidth="2.8"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 opacity="0.72"
               />
             </g>
 
-            {/* Layer 5: Expressive Kawaii Head Details + Animated Tongue */}
+            {/* Layer 5: Symmetrical Top-Down Kawaii Head Details + Animated Tongue */}
             <g ref={headDetailGroupRef}>
-              {/* Animated Forked Tongue (behind snout tip) */}
+              {/* Animated Forked Tongue centered at front snout */}
               <g ref={tongueGroupRef} opacity="0">
                 <path
-                  d="M 19 3.2 L 31 4.2 L 35.5 1.5 M 31 4.2 L 35.2 7.2"
+                  d="M 21 0 L 32 0 L 36.5 -3.2 M 32 0 L 36.5 3.2"
                   fill="none"
                   stroke="#D94B6A"
-                  strokeWidth="2.4"
+                  strokeWidth="2.3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </g>
 
               {/* Soft dorsal crown spot & highlight */}
-              <ellipse cx="-1" cy="-6.8" rx="4.2" ry="2.2" fill="#FDA3B8" opacity="0.78" />
-              <path
-                d="M 1 -9.5 Q 9 -10.5 15 -7.5"
-                fill="none"
-                stroke="#FFF9F7"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                opacity="0.78"
-              />
+              <ellipse cx="-2" cy="0" rx="4.2" ry="3.2" fill="#FDA3B8" opacity="0.72" />
+              <ellipse cx="4" cy="0" rx="6.5" ry="2.2" fill="#FFF9F7" opacity="0.58" />
 
-              {/* Rosy kawaii cheek blush */}
-              <ellipse cx="9.5" cy="4.2" rx="4.2" ry="2.5" fill="#FDA3B8" opacity="0.72" />
+              {/* Dual rosy cheeks */}
+              <ellipse cx="12.5" cy="-8.2" rx="3.4" ry="2.2" fill="#FDA3B8" opacity="0.78" />
+              <ellipse cx="12.5" cy="8.2" rx="3.4" ry="2.2" fill="#FDA3B8" opacity="0.78" />
 
-              {/* Open glossy kawaii eye (with smooth blink) */}
+              {/* Symmetrical glossy kawaii eyes (smooth blink) */}
               <g ref={openEyeGroupRef}>
-                <ellipse cx="6" cy="-3.2" rx="4.6" ry="5" fill="#6D3B3B" />
-                <circle cx="7.4" cy="-5" r="1.7" fill="#FFFFFF" />
-                <circle cx="4.5" cy="-1.6" r="0.85" fill="#FFFFFF" />
+                <ellipse cx="7.5" cy="-6.2" rx="3.4" ry="3.8" fill="#6D3B3B" />
+                <circle cx="8.8" cy="-7.2" r="1.35" fill="#FFFFFF" />
+                <circle cx="6.2" cy="-5.1" r="0.65" fill="#FFFFFF" />
+
+                <ellipse cx="7.5" cy="6.2" rx="3.4" ry="3.8" fill="#6D3B3B" />
+                <circle cx="8.8" cy="5.2" r="1.35" fill="#FFFFFF" />
+                <circle cx="6.2" cy="7.3" r="0.65" fill="#FFFFFF" />
               </g>
 
-              {/* Happy squint eye when eating */}
-              <path
-                ref={happyEyeRef}
-                d="M 2.2 -2.2 Q 6 -7.2 10.2 -2.2"
+              {/* Dual happy squint eyes when eating */}
+              <g
+                ref={happyEyeGroupRef}
                 fill="none"
                 stroke="#6D3B3B"
-                strokeWidth="2.4"
+                strokeWidth="2.3"
                 strokeLinecap="round"
                 opacity="0"
-              />
+              >
+                <path d="M 5.5 -8.5 Q 9.5 -6.2 5.5 -3.9" />
+                <path d="M 5.5 3.9 Q 9.5 6.2 5.5 8.5" />
+              </g>
 
-              {/* Tiny nostril & gentle smile */}
-              <circle cx="17.8" cy="-1.2" r="1.05" fill="#6D3B3B" />
-              <path
-                d="M 12.2 6.8 Q 16.5 8.8 20.5 5.4"
-                fill="none"
-                stroke="#6D3B3B"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
+              {/* Cute symmetrical nostrils */}
+              <circle cx="18.2" cy="-2.2" r="1.0" fill="#6D3B3B" />
+              <circle cx="18.2" cy="2.2" r="1.0" fill="#6D3B3B" />
             </g>
           </svg>
         </div>

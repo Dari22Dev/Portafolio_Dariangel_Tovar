@@ -76,8 +76,12 @@ export const BOARD_ROWS = 5;
 
 export const PINE_POSITIONS: GridPoint[] = [
   { x: 2, y: 0 },
+  { x: 5, y: 0 },
+  { x: 2, y: 1 },
   { x: 4, y: 1 },
   { x: 7, y: 2 },
+  { x: 1, y: 3 },
+  { x: 4, y: 3 },
   { x: 6, y: 4 },
 ];
 
