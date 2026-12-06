@@ -326,6 +326,289 @@ a:focus-visible {
   animation: star-burst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* =========================================================
+   Intro Interactiva VR ("Sigue al Gatito") — 60fps GPU Keyframes
+   ========================================================= */
+@keyframes intro-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes intro-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes intro-pulse-ring {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-click-burst {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-tree-sway {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+@keyframes intro-petal-drift {
+  0% {
+    transform: translate3d(0px, -12px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(26px, 95px, 0) rotate(130deg);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-firefly {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(0.85);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(8px, -14px, 0) scale(1.2);
+    opacity: 0.95;
+  }
+}
+
+@keyframes intro-cat-head-curious {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  65% {
+    transform: rotate(-6deg);
+  }
+  85% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes intro-cat-blink {
+  0%,
+  44%,
+  48%,
+  92%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  46%,
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes intro-cat-tail {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes intro-cat-paw-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-18deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes intro-cat-trot {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(-1.5deg);
+  }
+  25% {
+    transform: translate3d(0, -7px, 0) rotate(1.5deg);
+  }
+  50% {
+    transform: translate3d(0, 0px, 0) rotate(1.5deg);
+  }
+  75% {
+    transform: translate3d(0, -6px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes intro-paw-step-l {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  35% {
+    transform: translateY(-7px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes intro-paw-step-r {
+  0%,
+  100% {
+    transform: translateY(-6px);
+  }
+  35% {
+    transform: translateY(1px);
+  }
+  70% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes intro-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes intro-question-float {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6) rotate(-8deg);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.08) rotate(5deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1) rotate(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-13px) scale(0.88) rotate(4deg);
+  }
+}
+
+.intro-spin-cw {
+  transform-origin: center;
+  animation: intro-spin-cw 18s linear infinite;
+}
+
+.intro-spin-ccw {
+  transform-origin: center;
+  animation: intro-spin-ccw 13s linear infinite;
+}
+
+.intro-pulse-ring {
+  animation: intro-pulse-ring 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
+.intro-click-burst {
+  animation: intro-click-burst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.intro-tree-sway {
+  transform-origin: bottom center;
+  animation: intro-tree-sway 5.2s ease-in-out infinite;
+}
+
+.intro-petal-drift {
+  animation: intro-petal-drift 7.2s linear infinite;
+}
+
+.intro-firefly {
+  animation: intro-firefly 4.2s ease-in-out infinite;
+}
+
+.intro-cat-head-curious {
+  transform-box: fill-box;
+  transform-origin: 50% 82%;
+  animation: intro-cat-head-curious 2.4s ease-in-out infinite;
+}
+
+.intro-cat-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-cat-blink 4.2s ease-in-out infinite;
+}
+
+.intro-cat-tail {
+  transform-box: fill-box;
+  transform-origin: 15% 88%;
+  animation: intro-cat-tail 1.8s ease-in-out infinite;
+}
+
+.intro-cat-paw-wave {
+  transform-box: fill-box;
+  transform-origin: 30% 20%;
+  animation: intro-cat-paw-wave 1.3s ease-in-out infinite;
+}
+
+.intro-cat-trot {
+  animation: intro-cat-trot 0.44s ease-in-out infinite;
+}
+
+.intro-paw-step-l {
+  animation: intro-paw-step-l 0.44s ease-in-out infinite;
+}
+
+.intro-paw-step-r {
+  animation: intro-paw-step-r 0.44s ease-in-out infinite;
+}
+
+.intro-bubble-pop {
+  animation: intro-bubble-pop 0.42s cubic-bezier(0.2, 0.85, 0.3, 1.15) both;
+}
+
+.intro-question-float {
+  animation: intro-question-float 1.6s ease-out both;
+}
+
 .led-screen {
   background-color: #24131a;
   background-image: linear-gradient(

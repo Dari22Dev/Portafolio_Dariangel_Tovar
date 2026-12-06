@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CONTACT_INFO, type ProjectItem } from "@/data/portfolio";
 import { AboutCapabilitiesSection } from "./AboutCapabilitiesSection";
 import { HeroSection } from "./HeroSection";
+import { CatForestIntro } from "./intro/CatForestIntro";
 import { GitHubBrandIcon } from "./KawaiiCatArt";
 import { Navbar } from "./Navbar";
 import { ContactDialog, ProjectDialog } from "./PortfolioModals";
@@ -13,11 +14,19 @@ import { TimelineSection } from "./TimelineSection";
 import { VendingMachineSection } from "./VendingMachineSection";
 
 export function PortfolioPage() {
+  const [showIntro, setShowIntro] = useState(true);
+  const [introKey, setIntroKey] = useState(0);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [dispensed, setDispensed] = useState<ProjectItem[]>([]);
   const [contactOpen, setContactOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+
+  function handleReplayIntro() {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setIntroKey((prev) => prev + 1);
+    setShowIntro(true);
+  }
 
   useEffect(() => {
     return () => {
@@ -53,7 +62,15 @@ export function PortfolioPage() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <main className="mx-auto max-w-[1320px] px-5 sm:px-[7.2%] xl:px-[9%]">
+    <>
+      {showIntro && (
+        <CatForestIntro
+          key={introKey}
+          onComplete={() => setShowIntro(false)}
+        />
+      )}
+
+      <main className="mx-auto max-w-[1320px] px-5 sm:px-[7.2%] xl:px-[9%]">
       {/* Sticky Editorial Navigation */}
       <Navbar onOpenContact={() => setContactOpen(true)} />
 
@@ -69,7 +86,7 @@ export function PortfolioPage() {
       {/* 03 / La máquina de proyectos */}
       <VendingMachineSection
         dispensed={dispensed}
-        isModalOpen={Boolean(activeProject) || contactOpen}
+        isModalOpen={showIntro || Boolean(activeProject) || contactOpen}
         onDispenseProject={handleDispenseProject}
       />
 
@@ -157,7 +174,17 @@ export function PortfolioPage() {
           <span suppressHydrationWarning>
             © {currentYear} Dariangel Tovar
           </span>
-          <span>DESARROLLADORA FULL STACK · UI/UX</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={handleReplayIntro}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-[10.5px] uppercase tracking-[0.08em] text-[var(--forest)] transition-colors hover:text-[var(--berry-deep)]"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              <span>Repetir intro</span>
+            </button>
+            <span>DESARROLLADORA FULL STACK · UI/UX</span>
+          </div>
         </div>
       </footer>
 
@@ -172,5 +199,6 @@ export function PortfolioPage() {
         onClose={() => setContactOpen(false)}
       />
     </main>
+    </>
   );
 }
