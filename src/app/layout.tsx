@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dariangel Tovar — Desarrolladora Full Stack & UI/UX",
+  title: "Portafolio- Dariangel Tovar",
   description:
     "Portafolio de Dariangel Tovar, estudiante de Licenciatura en Informática enfocada en desarrollo Full Stack y diseño de interfaces ordenadas, confiables y fáciles de usar.",
   keywords: [
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Dariangel Tovar", url: "https://github.com/Dari22Dev" }],
   openGraph: {
-    title: "Dariangel Tovar — Desarrolladora Full Stack & UI/UX",
+    title: "Portafolio- Dariangel Tovar",
     description:
       "Proyectos web, stack interactivo y soluciones digitales ordenadas, confiables y fáciles de usar.",
     type: "website",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dariangel Tovar — Desarrolladora Full Stack",
+    title: "Portafolio- Dariangel Tovar",
     description:
       "Portafolio de desarrollo Full Stack y diseño UI/UX de Dariangel Tovar.",
   },

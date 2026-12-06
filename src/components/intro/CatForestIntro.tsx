@@ -13,8 +13,10 @@ interface CatForestIntroProps {
   onComplete: () => void;
 }
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function easeWalkProgress(t: number): number {
+  // Smooth start that maintains steady forward momentum all the way into the doorway
+  const sine = -(Math.cos(Math.PI * t) - 1) / 2;
+  return t * 0.72 + sine * 0.28;
 }
 
 export function CatForestIntro({ onComplete }: CatForestIntroProps) {
@@ -140,8 +142,8 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     walkStartRef.current = performance.now();
     setPhase("walking");
 
-    const walkDurationMs = reducedMotion ? 1200 : 3850;
-    const openDurationMs = reducedMotion ? 560 : 1220;
+    const walkDurationMs = reducedMotion ? 1050 : 2850;
+    const openDurationMs = reducedMotion ? 520 : 1120;
 
     if (audioRef.current?.isEnabled()) {
       audioRef.current.playFollowSparkle();
@@ -187,7 +189,7 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("deviceorientation", onDeviceOrientation, { passive: true });
 
-    const walkDurationMs = reducedMotion ? 1200 : 3850;
+    const walkDurationMs = reducedMotion ? 1050 : 2850;
 
     const tick = (now: number) => {
       const ambientX = reducedMotion ? 0 : Math.sin(now * 0.00055) * 0.12;
@@ -202,7 +204,7 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
       const p = phaseRef.current;
       if (p === "walking" && walkStartRef.current !== null) {
         const rawT = Math.min(1, (now - walkStartRef.current) / walkDurationMs);
-        const eased = easeInOutCubic(rawT);
+        const eased = easeWalkProgress(rawT);
         const nearOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, (eased - 0.62) * 2.4)));
         const fgOpacity = Math.max(0, Math.min(1, 1 - Math.max(0, (eased - 0.42) * 2.1)));
         // Doorway remains hidden in the misty clearing at start, then emerges smoothly along the walk

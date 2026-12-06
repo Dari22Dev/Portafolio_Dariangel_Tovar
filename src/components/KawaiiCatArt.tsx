@@ -7,32 +7,52 @@ import type { ProjectVisualType } from "@/data/portfolio";
 export type CatMood = "idle" | "selected" | "dispensing";
 
 export function PeekingTabbyCat({ mood = "idle" }: { mood?: CatMood }) {
+  const isDispensing = mood === "dispensing";
+
   return (
     <div
-      className={`pointer-events-none relative mx-auto w-[144px] select-none sm:w-[168px] ${
-        mood === "dispensing" ? "animate-cat-hop" : "animate-cat-breathe"
+      className={`pointer-events-none relative mx-auto w-[114px] select-none sm:w-[130px] ${
+        isDispensing ? "animate-cat-hop" : "animate-cat-breathe"
       }`}
       aria-hidden="true"
     >
-      {mood === "dispensing" && (
+      {/* Cute "¡Miau!" speech bubble + hearts when dispensing a project */}
+      {isDispensing && (
         <>
-          <Heart className="animate-heart-float absolute top-2 -left-2 h-4 w-4 fill-[var(--berry)] text-[var(--berry)]" />
+          <div className="intro-bubble-pop absolute -top-2 -right-[62px] z-[5] rounded-full border-2 border-[var(--rose-mid)] bg-[#FFFDF9] px-2.5 py-0.5 text-[11px] font-extrabold tracking-[0.02em] text-[var(--rose-mid)] shadow-[0_6px_14px_rgba(217,77,134,0.22)] sm:-right-[70px] sm:px-3 sm:text-[12px]">
+            Meow!
+          </div>
+          <Heart className="animate-heart-float absolute top-1 -left-3 h-3.5 w-3.5 fill-[var(--rose-mid)] text-[var(--rose-mid)]" />
           <Heart
-            className="animate-heart-float absolute top-0 -right-1 h-3.5 w-3.5 fill-[var(--blush)] text-[var(--blush)]"
-            style={{ animationDelay: "120ms" }}
+            className="animate-heart-float absolute -top-2 left-2 h-3 w-3 fill-[var(--rose-soft)] text-[var(--rose-soft)]"
+            style={{ animationDelay: "110ms" }}
           />
         </>
       )}
 
-      <Image
-        src="/images/peeking-orange-cat.png"
-        alt=""
-        width={520}
-        height={419}
-        priority={false}
-        draggable={false}
-        className="h-auto w-full object-contain drop-shadow-[0_6px_12px_rgba(168,28,86,0.16)]"
-      />
+      {/* Pre-mounted normal & winking sprites for instant zero-flicker wink */}
+      <div className="relative aspect-[520/419] w-full">
+        <Image
+          src="/images/peeking-orange-cat.png"
+          alt=""
+          fill
+          sizes="130px"
+          draggable={false}
+          className={`object-contain drop-shadow-[0_5px_10px_rgba(217,77,134,0.18)] transition-opacity duration-150 ${
+            isDispensing ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <Image
+          src="/images/peeking-orange-cat-wink.png"
+          alt=""
+          fill
+          sizes="130px"
+          draggable={false}
+          className={`object-contain drop-shadow-[0_5px_10px_rgba(217,77,134,0.22)] transition-opacity duration-150 ${
+            isDispensing ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      </div>
     </div>
   );
 }
@@ -65,7 +85,7 @@ export function VendingCoilSvg({ active = false }: { active?: boolean }) {
   return (
     <svg
       viewBox="0 0 68 18"
-      className={`h-[13px] w-[50px] transition-transform duration-300 ${
+      className={`h-[11px] w-[44px] transition-transform duration-300 ${
         active ? "scale-105" : ""
       }`}
       aria-hidden="true"
@@ -73,7 +93,7 @@ export function VendingCoilSvg({ active = false }: { active?: boolean }) {
       <path
         d="M8 14 C8 5, 19 5, 19 11 C19 15, 13 15, 14 10 C15 4, 29 4, 29 11 C29 15, 23 15, 24 10 C25 4, 39 4, 39 11 C39 15, 33 15, 34 10 C35 4, 49 4, 49 11 C49 15, 43 15, 44 10 C45 4, 59 4, 60 13"
         fill="none"
-        stroke={active ? "#D94D86" : "#8E747A"}
+        stroke={active ? "#D94D86" : "#BFA0AE"}
         strokeWidth="2.3"
         strokeLinecap="round"
       />
@@ -81,7 +101,7 @@ export function VendingCoilSvg({ active = false }: { active?: boolean }) {
         d="M8 13 C8 4, 19 4, 19 10 M24 9 C25 3, 39 3, 39 10 M44 9 C45 3, 59 3, 60 12"
         fill="none"
         stroke="#FFFFFF"
-        strokeOpacity="0.65"
+        strokeOpacity="0.7"
         strokeWidth="0.9"
         strokeLinecap="round"
       />

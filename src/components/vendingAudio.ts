@@ -174,3 +174,33 @@ export function playDispenseRevealSound(): void {
     harm.stop(start + 0.58);
   });
 }
+
+/** Cute gentle rising-falling harmonic cat "miau~" chirp when dispensing a project */
+export function playCatMeowChirp(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(590, now);
+  osc.frequency.exponentialRampToValueAtTime(860, now + 0.11);
+  osc.frequency.exponentialRampToValueAtTime(640, now + 0.28);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1650, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.085, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.31);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.33);
+}
