@@ -9,8 +9,8 @@ interface NavbarProps {
 const NAV_LINKS = [
   { href: "#sobre-mi", label: "Sobre mí" },
   { href: "#stack", label: "Stack" },
-  { href: "#proyectos", label: "Proyectos" },
   { href: "#formacion", label: "Formación" },
+  { href: "#proyectos", label: "Proyectos" },
 ];
 
 export function Navbar({ onOpenContact }: NavbarProps) {
@@ -21,11 +21,15 @@ export function Navbar({ onOpenContact }: NavbarProps) {
           className="flex items-center gap-1 overflow-x-auto sm:gap-2"
           aria-label="Navegación principal"
         >
-          {NAV_LINKS.map((item) => (
+          {NAV_LINKS.map((item, idx) => (
             <a
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold text-[var(--muted-text)] transition-colors hover:bg-[#edf9ef] hover:text-[var(--forest)] sm:text-[13.5px]"
+              className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold text-[var(--muted-text)] transition-colors sm:text-[13.5px] ${
+                idx % 2 === 0
+                  ? "hover:bg-[#fff2f7] hover:text-[var(--rose-mid)]"
+                  : "hover:bg-[#eef9f0] hover:text-[var(--matcha-ink)]"
+              }`}
             >
               {item.label}
             </a>
@@ -37,7 +41,7 @@ export function Navbar({ onOpenContact }: NavbarProps) {
           onClick={onOpenContact}
           aria-haspopup="dialog"
           aria-controls="contact-dialog"
-          className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--matcha)] bg-[#eefcf0] px-3.5 py-1.5 text-[13px] font-bold text-[var(--forest)] transition-all hover:border-[var(--forest)] hover:bg-[var(--mint-soft)]/70 sm:text-[13.5px]"
+          className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--matcha-mid)] bg-[#f2fbf4] px-3.5 py-1.5 text-[13px] font-bold text-[var(--matcha-ink)] transition-all hover:border-[var(--rose-mid)] hover:bg-[#fff3f8] hover:text-[var(--rose-mid)] sm:text-[13.5px]"
         >
           <span>Hablemos</span>
           <ArrowUpRight

@@ -75,13 +75,13 @@ export const BOARD_COLS = 9;
 export const BOARD_ROWS = 5;
 
 export const PINE_POSITIONS: GridPoint[] = [
-  { x: 2, y: 0 },
-  { x: 5, y: 0 },
   { x: 2, y: 1 },
-  { x: 4, y: 1 },
+  { x: 5, y: 0 },
+  { x: 4, y: 2 },
   { x: 7, y: 2 },
   { x: 1, y: 3 },
   { x: 4, y: 3 },
+  { x: 6, y: 3 },
   { x: 6, y: 4 },
 ];
 
@@ -274,7 +274,7 @@ export const PROJECTS: ProjectItem[] = [
     slotCode: "A1",
     name: "Calculadora de Programación Lineal",
     shortName: "Prog. Lineal",
-    category: "Algoritmos · Web app",
+    category: "Algoritmos · Sistema web",
     platform: "web",
     status: "completed",
     role: "Diseño UI y lógica matemática",
@@ -293,6 +293,7 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: "#1C572D",
     mark: "PL",
     visualType: "math",
+    iconImage: "/images/projects/prog-lineal-icon.png",
     liveUrl: "https://calculadora-de-programacion-lineal.vercel.app/",
     screenshots: [
       {
@@ -330,7 +331,7 @@ export const PROJECTS: ProjectItem[] = [
     slotCode: "A2",
     name: "Sistema web para control de incidencias",
     shortName: "Incidencias",
-    category: "Auditoría · Web app",
+    category: "Auditoría · Sistema web",
     platform: "web",
     status: "completed",
     role: "Desarrollo Full Stack y UI",
@@ -349,6 +350,7 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: "#1C572D",
     mark: "SI",
     visualType: "tickets",
+    iconImage: "/images/projects/incidencias-icon.png",
     screenshots: [
       {
         src: "/images/projects/incidencias-1-panel.png",
@@ -413,15 +415,15 @@ export const PROJECTS: ProjectItem[] = [
     slotCode: "B1",
     name: "Techno News",
     shortName: "Techno News",
-    category: "Editorial · Web app",
-    platform: "web",
+    category: "Editorial · App móvil",
+    platform: "mobile",
     status: "in-progress",
-    role: "Diseño editorial y desarrollo Full Stack",
+    role: "Diseño editorial y desarrollo móvil",
     year: "En desarrollo",
     summary:
-      "Portal de noticias tecnológicas con lectura cómoda, organización por categorías y diseño editorial moderno.",
+      "Aplicación móvil de noticias tecnológicas con lectura cómoda, organización por categorías y diseño editorial moderno.",
     description:
-      "Plataforma informativa en construcción enfocada en la curaduría y lectura agradable de actualidad tecnológica, con énfasis en tipografía legible, jerarquía de portada y búsqueda ágil.",
+      "Aplicación móvil informativa en construcción enfocada en la curaduría y lectura agradable de actualidad tecnológica, con énfasis en tipografía legible, jerarquía de portada y búsqueda ágil.",
     highlights: [
       "Sistema de categorías y tarjetas con foco en legibilidad editorial.",
       "Diseño de portada jerarquizada para destacar noticias principales y recientes.",
@@ -432,13 +434,14 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: "#A81C56",
     mark: "TN",
     visualType: "news",
+    iconImage: "/images/projects/techno-news-icon.png",
   },
   {
     number: "05",
     slotCode: "B2",
     name: "Dalkom Cake's E-Commerce",
     shortName: "Dalkom Cake's",
-    category: "E-commerce · Postres coreanos",
+    category: "Sistema web · E-commerce",
     platform: "web",
     status: "in-progress",
     role: "UI/UX y desarrollo Full Stack",
@@ -457,6 +460,7 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: "#1C572D",
     mark: "DC",
     visualType: "bakery",
+    iconImage: "/images/projects/dalkom-cakes-icon.png",
     screenshots: [
       {
         src: "/images/projects/dalkom-1-hero.jpg",

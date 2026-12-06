@@ -21,6 +21,10 @@
   --plum: #2d1b22;
   --forest: #1c572d;
   --berry-deep: #a81c56;
+  --rose-mid: #d94d86;
+  --rose-soft: #f48fb6;
+  --matcha-ink: #3b7a4a;
+  --matcha-mid: #73ba82;
 
   /* Superficies cálidas */
   --background: #fffaf6;
@@ -234,15 +238,35 @@ a:focus-visible {
 @keyframes coin-drop {
   0% {
     opacity: 0;
-    transform: translateY(-14px) scale(0.7);
+    transform: translateY(-24px) scale(0.85) rotateY(0deg);
   }
-  35% {
+  22% {
     opacity: 1;
-    transform: translateY(0px) scale(1.06);
+    transform: translateY(-10px) scale(1.06) rotateY(22deg);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(4px) scale(0.92) rotateY(72deg);
   }
   100% {
     opacity: 0;
-    transform: translateY(10px) scale(0.65);
+    transform: translateY(15px) scale(0.55) rotateY(90deg);
+  }
+}
+
+@keyframes coil-wiggle {
+  0%,
+  100% {
+    transform: scaleX(1) translateY(0);
+  }
+  25% {
+    transform: scaleX(1.16) translateY(-1px);
+  }
+  55% {
+    transform: scaleX(0.9) translateY(1px);
+  }
+  80% {
+    transform: scaleX(1.06) translateY(0);
   }
 }
 
@@ -314,7 +338,24 @@ a:focus-visible {
 }
 
 .animate-coin-drop {
-  animation: coin-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: coin-drop 0.52s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+
+.animate-coil-wiggle {
+  animation: coil-wiggle 0.34s ease-out;
+}
+
+@keyframes avatar-orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-avatar-orbit {
+  animation: avatar-orbit-slow 64s linear infinite;
 }
 
 .animate-flap-swing {
@@ -629,6 +670,10 @@ dialog.cozy-dialog {
   background: transparent;
   color: var(--plum);
   overflow: visible;
+}
+
+dialog.cozy-dialog.cozy-dialog-wide {
+  width: min(1040px, calc(100vw - 32px));
 }
 
 dialog.cozy-dialog::backdrop {

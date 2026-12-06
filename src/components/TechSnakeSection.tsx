@@ -90,42 +90,103 @@ function cellCenter(p: GridPoint): Vec2 {
   };
 }
 
-function findBfsPath(
+function getDirectionIndex(from: GridPoint, to: GridPoint): number {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  return DIRECTIONS.findIndex((d) => d.x === dx && d.y === dy);
+}
+
+function getOccupiedBodyCells(
+  trail: Vec2[],
+  displayLength: number,
+  headCell: GridPoint,
+  prevCell: GridPoint
+): Set<string> {
+  const occupied = new Set<string>([keyOf(prevCell)]);
+  const samples = sampleTrail(trail, 10, displayLength);
+  for (const pt of samples) {
+    const cx = Math.max(0, Math.min(BOARD_COLS - 1, Math.floor(pt.x / CELL_SIZE)));
+    const cy = Math.max(0, Math.min(BOARD_ROWS - 1, Math.floor(pt.y / CELL_SIZE)));
+    occupied.add(`${cx},${cy}`);
+  }
+  occupied.delete(keyOf(headCell));
+  return occupied;
+}
+
+/**
+ * Shortest-smooth-path search on the 9x5 grid.
+ * Strictly forbids 180-degree U-turns onto the neck and favors sweeping sideways paths
+ * over vertical zig-zags while avoiding all pines and occupied body cells.
+ */
+function findSmoothPath(
   start: GridPoint,
+  prevCell: GridPoint,
   goal: GridPoint,
   blocked: Set<string>
-): GridPoint[] | null {
-  if (start.x === goal.x && start.y === goal.y) return [];
-  const startKey = keyOf(start);
-  const queue: GridPoint[] = [start];
-  const parent = new Map<string, string | null>([[startKey, null]]);
-  const nodes = new Map<string, GridPoint>([[startKey, start]]);
+): { path: GridPoint[]; cost: number } | null {
+  if (start.x === goal.x && start.y === goal.y) return null;
 
-  for (let i = 0; i < queue.length; i++) {
-    const cur = queue[i];
-    for (const d of DIRECTIONS) {
-      const next: GridPoint = { x: cur.x + d.x, y: cur.y + d.y };
+  const initDir = getDirectionIndex(prevCell, start);
+  const startState = `${keyOf(start)}:${initDir}`;
+
+  interface SearchNode {
+    state: string;
+    cell: GridPoint;
+    dir: number;
+    cost: number;
+  }
+
+  const dist = new Map<string, number>([[startState, 0]]);
+  const parent = new Map<string, string | null>([[startState, null]]);
+  const cellOf = new Map<string, GridPoint>([[startState, start]]);
+  const queue: SearchNode[] = [
+    { state: startState, cell: start, dir: initDir, cost: 0 },
+  ];
+
+  while (queue.length > 0) {
+    let bestIdx = 0;
+    for (let i = 1; i < queue.length; i++) {
+      if (queue[i].cost < queue[bestIdx].cost) bestIdx = i;
+    }
+    const cur = queue.splice(bestIdx, 1)[0];
+    if (cur.cost > (dist.get(cur.state) ?? Infinity)) continue;
+
+    if (cur.cell.x === goal.x && cur.cell.y === goal.y) {
+      const path: GridPoint[] = [];
+      let trace: string | null = cur.state;
+      while (trace && trace !== startState) {
+        const node = cellOf.get(trace);
+        if (!node) return null;
+        path.push(node);
+        trace = parent.get(trace) ?? null;
+      }
+      return { path: path.reverse(), cost: cur.cost };
+    }
+
+    for (let dIdx = 0; dIdx < DIRECTIONS.length; dIdx++) {
+      // Strictly forbid 180-degree reversal onto own body
+      if (cur.dir !== -1 && dIdx === (cur.dir + 2) % 4) continue;
+
+      const d = DIRECTIONS[dIdx];
+      const next: GridPoint = { x: cur.cell.x + d.x, y: cur.cell.y + d.y };
       const nk = keyOf(next);
-      if (!inBounds(next) || PINE_SET.has(nk) || parent.has(nk)) continue;
+      if (!inBounds(next) || PINE_SET.has(nk)) continue;
       if (blocked.has(nk) && !(next.x === goal.x && next.y === goal.y)) continue;
 
-      parent.set(nk, keyOf(cur));
-      nodes.set(nk, next);
+      const turnPenalty = cur.dir !== -1 && dIdx !== cur.dir ? 0.35 : 0;
+      const verticalPenalty = d.y !== 0 ? 0.15 : 0;
+      const nextCost = cur.cost + 1 + turnPenalty + verticalPenalty;
+      const nextState = `${nk}:${dIdx}`;
 
-      if (next.x === goal.x && next.y === goal.y) {
-        const path: GridPoint[] = [];
-        let trace: string | null = nk;
-        while (trace && trace !== startKey) {
-          const node = nodes.get(trace);
-          if (!node) return null;
-          path.push(node);
-          trace = parent.get(trace) ?? null;
-        }
-        return path.reverse();
+      if (nextCost < (dist.get(nextState) ?? Infinity)) {
+        dist.set(nextState, nextCost);
+        parent.set(nextState, cur.state);
+        cellOf.set(nextState, next);
+        queue.push({ state: nextState, cell: next, dir: dIdx, cost: nextCost });
       }
-      queue.push(next);
     }
   }
+
   return null;
 }
 
@@ -133,47 +194,46 @@ function chooseNextPath(
   headCell: GridPoint,
   prevCell: GridPoint,
   remainingIndices: number[],
-  preferredIndex: number | null
+  preferredIndex: number | null,
+  bodyBlocked: Set<string>
 ): { techIndex: number; path: GridPoint[] } | null {
   if (remainingIndices.length === 0) return null;
 
-  const softBlocked = new Set<string>([keyOf(prevCell)]);
-
-  const tryTarget = (idx: number, useSoftBlock: boolean) => {
+  const tryTarget = (idx: number) => {
     const target = TECHNOLOGIES[idx].position;
     if (target.x === headCell.x && target.y === headCell.y) return null;
-    const p = findBfsPath(headCell, target, useSoftBlock ? softBlocked : new Set());
-    return p && p.length > 0 ? { techIndex: idx, path: p } : null;
+    const res = findSmoothPath(headCell, prevCell, target, bodyBlocked);
+    return res && res.path.length > 0
+      ? { techIndex: idx, path: res.path, cost: res.cost }
+      : null;
   };
 
   if (preferredIndex !== null && remainingIndices.includes(preferredIndex)) {
-    const direct = tryTarget(preferredIndex, true) ?? tryTarget(preferredIndex, false);
-    if (direct) return direct;
+    const direct = tryTarget(preferredIndex);
+    if (direct) return { techIndex: direct.techIndex, path: direct.path };
   }
 
-  let best: { techIndex: number; path: GridPoint[] } | null = null;
+  let best: { techIndex: number; path: GridPoint[]; cost: number } | null = null;
   for (const idx of remainingIndices) {
-    const candidate = tryTarget(idx, true);
-    if (candidate && (!best || candidate.path.length < best.path.length)) {
+    const candidate = tryTarget(idx);
+    if (candidate && (!best || candidate.cost < best.cost)) {
       best = candidate;
     }
   }
-  if (best) return best;
 
-  for (const idx of remainingIndices) {
-    const candidate = tryTarget(idx, false);
-    if (candidate && (!best || candidate.path.length < best.path.length)) {
-      best = candidate;
-    }
-  }
-  return best;
+  return best ? { techIndex: best.techIndex, path: best.path } : null;
 }
 
 /**
- * Picks a smooth 4-cell roaming path through open meadow tiles (no pines, no U-turns)
- * so the snake keeps gliding gracefully between cycles instead of freezing abruptly.
+ * Picks a smooth horizontal-biased roaming loop through open meadow tiles
+ * (no pines, no body self-overlap, no 180° U-turns) to glide cleanly when clearing the body.
  */
-function buildRoamPath(headCell: GridPoint, prevCell: GridPoint, steps = 4): GridPoint[] {
+function buildRoamPath(
+  headCell: GridPoint,
+  prevCell: GridPoint,
+  bodyBlocked: Set<string>,
+  steps = 3
+): GridPoint[] {
   const path: GridPoint[] = [];
   let cur = { ...headCell };
   let prev = { ...prevCell };
@@ -186,19 +246,38 @@ function buildRoamPath(headCell: GridPoint, prevCell: GridPoint, steps = 4): Gri
     const candidates = DIRECTIONS.map((d) => ({
       cell: { x: cur.x + d.x, y: cur.y + d.y },
       straight: d.x === curDx && d.y === curDy ? 1 : 0,
+      horizontal: Math.abs(d.x),
       isBack: cur.x + d.x === prev.x && cur.y + d.y === prev.y,
     })).filter((c) => inBounds(c.cell) && !PINE_SET.has(keyOf(c.cell)));
 
-    const preferred = candidates.filter((c) => !c.isBack && !visited.has(keyOf(c.cell)));
+    const cleanFresh = candidates.filter(
+      (c) => !c.isBack && !bodyBlocked.has(keyOf(c.cell)) && !visited.has(keyOf(c.cell))
+    );
+    const cleanNonBack = candidates.filter(
+      (c) => !c.isBack && !bodyBlocked.has(keyOf(c.cell))
+    );
     const nonBack = candidates.filter((c) => !c.isBack);
-    const pool = preferred.length > 0 ? preferred : nonBack.length > 0 ? nonBack : candidates;
+    const pool =
+      cleanFresh.length > 0
+        ? cleanFresh
+        : cleanNonBack.length > 0
+          ? cleanNonBack
+          : nonBack.length > 0
+            ? nonBack
+            : candidates;
     if (pool.length === 0) break;
 
-    // Slightly favor continuing forward or gently turning toward center of board
+    // Strongly favor continuing straight and sideways while gently staying near center
     pool.sort((a, b) => {
-      const distA = Math.hypot(a.cell.x - 4, a.cell.y - 2) - a.straight * 0.6;
-      const distB = Math.hypot(b.cell.x - 4, b.cell.y - 2) - b.straight * 0.6;
-      return distA - distB;
+      const scoreA =
+        Math.hypot(a.cell.x - 4, a.cell.y - 2) * 0.35 -
+        a.straight * 0.85 -
+        a.horizontal * 0.45;
+      const scoreB =
+        Math.hypot(b.cell.x - 4, b.cell.y - 2) * 0.35 -
+        b.straight * 0.85 -
+        b.horizontal * 0.45;
+      return scoreA - scoreB;
     });
 
     const chosen = pool[0].cell;
@@ -409,7 +488,11 @@ function TechIcon({ tech }: { tech: TechnologyItem }) {
   );
 }
 
-export function TechSnakeSection() {
+interface TechSnakeSectionProps {
+  isIntroActive?: boolean;
+}
+
+export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProps) {
   const [collected, setCollected] = useState<number[]>([]);
   const [remaining, setRemaining] = useState<number[]>(() =>
     TECHNOLOGIES.map((_, idx) => idx)
@@ -418,11 +501,37 @@ export function TechSnakeSection() {
   const [activeTechIndex, setActiveTechIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [paused, setPaused] = useState(false);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
   const pausedRef = useRef(false);
+  const inViewRef = useRef(false);
+  const blockedRef = useRef(isIntroActive);
 
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
+
+  useEffect(() => {
+    blockedRef.current = isIntroActive;
+  }, [isIntroActive]);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          inViewRef.current = entry.isIntersecting;
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Layered smooth stroke refs (zero React re-renders per frame)
   const shadowMainRef = useRef<SVGPathElement | null>(null);
@@ -474,11 +583,18 @@ export function TechSnakeSection() {
     const eng = engineRef.current;
     if (!eng.remaining.includes(techIndex)) return;
     eng.preferredTarget = techIndex;
+    const bodyBlocked = getOccupiedBodyCells(
+      eng.trail,
+      eng.displayLength,
+      eng.headCell,
+      eng.prevCell
+    );
     const targetPlan = chooseNextPath(
       eng.headCell,
       eng.prevCell,
       eng.remaining,
-      techIndex
+      techIndex,
+      bodyBlocked
     );
     if (targetPlan) {
       const built = buildFilletedPoints(eng.trail[0], targetPlan.path);
@@ -711,6 +827,13 @@ export function TechSnakeSection() {
     let lastTime = performance.now();
 
     const planNextLeg = () => {
+      const bodyBlocked = getOccupiedBodyCells(
+        eng.trail,
+        eng.displayLength,
+        eng.headCell,
+        eng.prevCell
+      );
+
       // If all technologies were collected, keep gliding naturally on a roam path
       // until respawnTimer finishes (zero abrupt stop or teleport!)
       if (eng.remaining.length === 0) {
@@ -719,7 +842,7 @@ export function TechSnakeSection() {
         }
         eng.currentTarget = null;
         setActiveTechIndex(null);
-        const roamCells = buildRoamPath(eng.headCell, eng.prevCell, 4);
+        const roamCells = buildRoamPath(eng.headCell, eng.prevCell, bodyBlocked, 3);
         if (roamCells.length > 0) {
           const built = buildFilletedPoints(eng.trail[0], roamCells);
           eng.pathPoints = built.pts;
@@ -732,11 +855,13 @@ export function TechSnakeSection() {
         eng.headCell,
         eng.prevCell,
         eng.remaining,
-        eng.preferredTarget
+        eng.preferredTarget,
+        bodyBlocked
       );
 
       if (!plan) {
-        const roamCells = buildRoamPath(eng.headCell, eng.prevCell, 3);
+        // Sweep around an open horizontal/forward loop to clear the body cleanly
+        const roamCells = buildRoamPath(eng.headCell, eng.prevCell, bodyBlocked, 3);
         if (roamCells.length > 0) {
           const built = buildFilletedPoints(eng.trail[0], roamCells);
           eng.pathPoints = built.pts;
@@ -752,18 +877,24 @@ export function TechSnakeSection() {
       setActiveTechIndex(plan.techIndex);
     };
 
-    if (eng.pathPoints.length === 0) {
-      planNextLeg();
-    }
-
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      if (pausedRef.current) {
+      // Wait patiently at 0/13 until intro finishes AND user scrolls down to the snake section
+      if (pausedRef.current || blockedRef.current || !inViewRef.current) {
+        eng.slitherPhase += dt * 2.1;
+        eng.blinkTimer -= dt;
+        if (eng.blinkTimer <= 0) {
+          eng.blinkTimer = 3.2 + Math.random() * 2.0;
+        }
         renderSnakeGeometry();
         rafId = window.requestAnimationFrame(tick);
         return;
+      }
+
+      if (eng.pathPoints.length === 0) {
+        planNextLeg();
       }
 
       eng.slitherPhase += dt * 4.8;
@@ -914,17 +1045,18 @@ export function TechSnakeSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="stack"
       className="scroll-mt-24 border-t border-[var(--border)] py-12 sm:py-16"
       aria-labelledby="tech-title"
     >
       <div className="mb-5 flex flex-col gap-2 sm:mb-6">
-        <p className="font-mono-ui text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--forest)]">
+        <p className="font-mono-ui text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--rose-mid)]">
           02 · caja de herramientas
         </p>
         <h2
           id="tech-title"
-          className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--plum)] sm:text-[36px]"
+          className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-[var(--matcha-ink)] sm:text-[36px]"
         >
           Herramientas y tecnologías
         </h2>
@@ -1363,7 +1495,7 @@ export function TechSnakeSection() {
               <div>
                 <h3
                   className={`font-display text-[17.5px] font-bold leading-snug ${
-                    isGreen ? "text-[var(--forest)]" : "text-[var(--berry-deep)]"
+                    isGreen ? "text-[var(--matcha-ink)]" : "text-[var(--rose-mid)]"
                   }`}
                 >
                   {group.title}

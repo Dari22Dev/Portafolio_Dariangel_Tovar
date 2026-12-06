@@ -41,20 +41,21 @@ export function CatPawFoot() {
   return (
     <div className="flex flex-col items-center" aria-hidden="true">
       <svg
-        viewBox="0 0 56 26"
-        className="h-[18px] w-[42px] drop-shadow-[0_4px_4px_rgba(168,28,86,0.14)]"
+        viewBox="0 0 56 28"
+        className="h-[20px] w-[46px] drop-shadow-[0_4px_4px_rgba(74,43,41,0.14)]"
       >
         <path
-          d="M6 0 L50 0 L50 11 C50 19.5 42 24.5 28 24.5 C14 24.5 6 19.5 6 11 Z"
-          fill="#D978A0"
-          stroke="#BE5E87"
-          strokeWidth="1.5"
+          d="M5 1 L51 1 L51 12 C51 20.5 42.5 25.5 28 25.5 C13.5 25.5 5 20.5 5 12 Z"
+          fill="#EFA4BE"
+          stroke="#4A2B29"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
         />
-        <ellipse cx="28" cy="16" rx="8.5" ry="5.2" fill="#FFE0ED" opacity="0.92" />
-        <circle cx="16.5" cy="11" r="3.2" fill="#FFE0ED" opacity="0.92" />
-        <circle cx="24" cy="8.2" r="3" fill="#FFE0ED" opacity="0.92" />
-        <circle cx="32" cy="8.2" r="3" fill="#FFE0ED" opacity="0.92" />
-        <circle cx="39.5" cy="11" r="3.2" fill="#FFE0ED" opacity="0.92" />
+        <ellipse cx="28" cy="17" rx="8.5" ry="5" fill="#FFF6EB" opacity="0.96" />
+        <circle cx="16.5" cy="11.5" r="3.1" fill="#FFF6EB" opacity="0.96" />
+        <circle cx="24" cy="8.8" r="2.9" fill="#FFF6EB" opacity="0.96" />
+        <circle cx="32" cy="8.8" r="2.9" fill="#FFF6EB" opacity="0.96" />
+        <circle cx="39.5" cy="11.5" r="3.1" fill="#FFF6EB" opacity="0.96" />
       </svg>
     </div>
   );
@@ -72,15 +73,15 @@ export function VendingCoilSvg({ active = false }: { active?: boolean }) {
       <path
         d="M8 14 C8 5, 19 5, 19 11 C19 15, 13 15, 14 10 C15 4, 29 4, 29 11 C29 15, 23 15, 24 10 C25 4, 39 4, 39 11 C39 15, 33 15, 34 10 C35 4, 49 4, 49 11 C49 15, 43 15, 44 10 C45 4, 59 4, 60 13"
         fill="none"
-        stroke={active ? "#D64984" : "#C4A4B0"}
-        strokeWidth="2.2"
+        stroke={active ? "#D94D86" : "#8E747A"}
+        strokeWidth="2.3"
         strokeLinecap="round"
       />
       <path
         d="M8 13 C8 4, 19 4, 19 10 M24 9 C25 3, 39 3, 39 10 M44 9 C45 3, 59 3, 60 12"
         fill="none"
         stroke="#FFFFFF"
-        strokeOpacity="0.7"
+        strokeOpacity="0.65"
         strokeWidth="0.9"
         strokeLinecap="round"
       />

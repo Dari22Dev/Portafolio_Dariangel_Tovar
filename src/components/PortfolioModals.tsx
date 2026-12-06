@@ -66,7 +66,7 @@ export function ProjectDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="cozy-dialog"
+      className="cozy-dialog cozy-dialog-wide"
       aria-labelledby="project-dialog-title"
       onClose={onClose}
       onClick={(e) => {
@@ -76,360 +76,388 @@ export function ProjectDialog({
       }}
     >
       {project && (
-        <article className="cozy-dialog-card relative max-h-[calc(100dvh-24px)] overflow-y-auto rounded-[24px] border border-[var(--border)] bg-[var(--background)] p-5 shadow-[0_24px_70px_rgba(45,27,34,0.3)] sm:p-6">
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label="Cerrar detalles del proyecto"
-            className="absolute top-3.5 right-3.5 z-[3] grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[#efc7d5] bg-[var(--petal)]/85 text-[var(--berry-deep)] transition-all hover:rotate-6 hover:bg-[var(--petal)]"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-
-          {/* Visual Showcase: Mobile Phone Carousel, Desktop Web Carousel, OR Fallback Preview */}
-          {hasCarousel && currentShot && project.platform === "mobile" ? (
-            <div
-              className="relative overflow-hidden rounded-[18px] border border-[#eeddb4] bg-gradient-to-b from-[#fffaf0] via-[#fff6db] to-[#fef1c7] px-4 py-5"
-              onTouchStart={(e) => {
-                touchStartX.current = e.touches[0]?.clientX ?? null;
-              }}
-              onTouchEnd={(e) => {
-                if (touchStartX.current === null) return;
-                const delta =
-                  (e.changedTouches[0]?.clientX ?? touchStartX.current) -
-                  touchStartX.current;
-                if (Math.abs(delta) > 40) {
-                  setSlideIdx((prev) =>
-                    delta < 0
-                      ? (prev + 1) % screenshots.length
-                      : (prev - 1 + screenshots.length) % screenshots.length
-                  );
-                }
-                touchStartX.current = null;
-              }}
-            >
-              <div className="mb-3 flex items-center justify-between pr-9 text-[10.5px]">
-                <span className="font-mono-ui inline-flex items-center gap-1.5 font-medium uppercase tracking-[0.1em] text-[#7a5200]">
-                  <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-                  Vista móvil
-                </span>
-                <span className="font-mono-ui text-[#7a5200]/80">
-                  {slideIdx + 1} / {screenshots.length}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-center gap-2.5 sm:gap-4">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSlideIdx(
-                      (prev) => (prev - 1 + screenshots.length) % screenshots.length
-                    )
-                  }
-                  aria-label="Captura anterior"
-                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e6d09c] bg-white/90 text-[var(--plum)] shadow-xs transition-all hover:scale-105 hover:bg-white"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-
-                {/* Smartphone Mockup Frame */}
-                <div className="relative h-[340px] w-[172px] shrink-0 overflow-hidden rounded-[26px] border-[6px] border-[#25181e] bg-white shadow-[0_14px_30px_rgba(45,27,34,0.22)] sm:h-[388px] sm:w-[196px]">
-                  <span
-                    className="pointer-events-none absolute top-1.5 left-1/2 z-[2] h-1.5 w-11 -translate-x-1/2 rounded-full bg-[#25181e]/20"
-                    aria-hidden="true"
-                  />
-                  <Image
-                    key={currentShot.src}
-                    src={currentShot.src}
-                    alt={`${project.name} — ${currentShot.caption}`}
-                    fill
-                    sizes="(max-width: 640px) 172px, 196px"
-                    className="object-cover object-top"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSlideIdx((prev) => (prev + 1) % screenshots.length)
-                  }
-                  aria-label="Siguiente captura"
-                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e6d09c] bg-white/90 text-[var(--plum)] shadow-xs transition-all hover:scale-105 hover:bg-white"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              {/* Caption & Pagination Dots */}
-              <p className="mt-3.5 text-center text-[12px] font-medium text-[#5e4209]">
-                {currentShot.caption}
-              </p>
-              <div className="mt-2.5 flex items-center justify-center gap-1.5">
-                {screenshots.map((shot, idx) => (
-                  <button
-                    key={shot.src}
-                    type="button"
-                    onClick={() => setSlideIdx(idx)}
-                    aria-label={`Ver captura ${idx + 1}: ${shot.caption}`}
-                    aria-current={idx === slideIdx ? "true" : undefined}
-                    className={`h-2 cursor-pointer rounded-full transition-all ${
-                      idx === slideIdx
-                        ? "w-5 bg-[#b87b00]"
-                        : "w-2 bg-[#d9bf82] hover:bg-[#c9a85d]"
-                    }`}
-                  />
-                ))}
-              </div>
+        <article className="cozy-dialog-card relative flex max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--background)] shadow-[0_24px_70px_rgba(45,27,34,0.3)]">
+          {/* Clean Dedicated Header Bar — X button properly aligned, never overlapping content */}
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/85 px-5 py-3.5 sm:px-6">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+              <span className="font-mono-ui rounded-full bg-[var(--surface-tint)] px-2 py-0.5 font-semibold text-[var(--berry-deep)]">
+                {project.number}
+              </span>
+              <span className="font-mono-ui font-medium uppercase tracking-[0.11em] text-[var(--berry-deep)]">
+                {project.category}
+              </span>
+              <span className="hidden text-[var(--border)] sm:inline" aria-hidden="true">
+                ·
+              </span>
+              <span className="hidden font-semibold text-[var(--plum)] sm:inline">
+                {project.role}
+              </span>
+              <span className="hidden text-[var(--border)] md:inline" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-mono-ui hidden text-[var(--muted-text)] md:inline">
+                {project.status === "in-progress" ? "En proceso" : project.year}
+              </span>
             </div>
-          ) : hasCarousel && currentShot ? (
-            <div
-              className="relative overflow-hidden rounded-[18px] border border-[#cde6d0] bg-gradient-to-b from-[#f5fff7] to-[#eefaf0] px-3 py-4 sm:px-4"
-              onTouchStart={(e) => {
-                touchStartX.current = e.touches[0]?.clientX ?? null;
-              }}
-              onTouchEnd={(e) => {
-                if (touchStartX.current === null) return;
-                const delta =
-                  (e.changedTouches[0]?.clientX ?? touchStartX.current) -
-                  touchStartX.current;
-                if (Math.abs(delta) > 40) {
-                  setSlideIdx((prev) =>
-                    delta < 0
-                      ? (prev + 1) % screenshots.length
-                      : (prev - 1 + screenshots.length) % screenshots.length
-                  );
-                }
-                touchStartX.current = null;
-              }}
+
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Cerrar detalles del proyecto"
+              className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#efc7d5] bg-[var(--petal)]/85 text-[var(--berry-deep)] transition-all hover:rotate-90 hover:bg-[var(--petal)]"
             >
-              {/* Browser Header Bar */}
-              <div className="mb-2.5 flex items-center justify-between pr-9 text-[10px]">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#f784b4]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#ffe4a8]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#92e1a1]" />
-                </div>
-                <span className="font-mono-ui font-medium text-[var(--forest)]">
-                  {slideIdx + 1} / {screenshots.length}
-                </span>
-              </div>
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </header>
 
-              {/* Desktop Screenshot Frame + Prev/Next Controls */}
-              <div className="relative overflow-hidden rounded-[12px] border border-[#dceadd] bg-white shadow-[0_8px_22px_rgba(28,87,45,0.08)]">
-                <div className="relative aspect-[16/10] w-full bg-white">
-                  <Image
-                    key={currentShot.src}
-                    src={currentShot.src}
-                    alt={`${project.name} — ${currentShot.caption}`}
-                    fill
-                    sizes="(max-width: 640px) 92vw, 460px"
-                    className="object-contain p-1"
-                  />
-                </div>
+          {/* Responsive Body: Wide 2-Column Landscape on Desktop (Zero Scroll!), Stacked on Mobile */}
+          <div className="overflow-y-auto p-5 sm:p-6">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.08fr_1fr] lg:items-center lg:gap-7">
+              {/* LEFT COLUMN: Visual Showcase / Carousel */}
+              <div>
+                {hasCarousel && currentShot && project.platform === "mobile" ? (
+                  <div
+                    className="relative overflow-hidden rounded-[18px] border border-[#eeddb4] bg-gradient-to-b from-[#fffaf0] via-[#fff6db] to-[#fef1c7] px-4 py-4"
+                    onTouchStart={(e) => {
+                      touchStartX.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                      if (touchStartX.current === null) return;
+                      const delta =
+                        (e.changedTouches[0]?.clientX ?? touchStartX.current) -
+                        touchStartX.current;
+                      if (Math.abs(delta) > 40) {
+                        setSlideIdx((prev) =>
+                          delta < 0
+                            ? (prev + 1) % screenshots.length
+                            : (prev - 1 + screenshots.length) % screenshots.length
+                        );
+                      }
+                      touchStartX.current = null;
+                    }}
+                  >
+                    <div className="mb-3 flex items-center justify-between text-[10.5px]">
+                      <span className="font-mono-ui inline-flex items-center gap-1.5 font-medium uppercase tracking-[0.1em] text-[#7a5200]">
+                        <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                        Vista móvil
+                      </span>
+                      <span className="font-mono-ui text-[#7a5200]/80">
+                        {slideIdx + 1} / {screenshots.length}
+                      </span>
+                    </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSlideIdx(
-                      (prev) => (prev - 1 + screenshots.length) % screenshots.length
-                    )
-                  }
-                  aria-label="Captura anterior"
-                  className="absolute top-1/2 left-2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[#d6e8d9] bg-white/95 text-[var(--plum)] shadow-sm transition-all hover:scale-105 hover:bg-white"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSlideIdx((prev) => (prev + 1) % screenshots.length)
-                  }
-                  aria-label="Siguiente captura"
-                  className="absolute top-1/2 right-2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[#d6e8d9] bg-white/95 text-[var(--plum)] shadow-sm transition-all hover:scale-105 hover:bg-white"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <p className="mt-3 text-center text-[12px] font-medium text-[var(--forest)]">
-                {currentShot.caption}
-              </p>
-              <div className="mt-2 flex items-center justify-center gap-1.5">
-                {screenshots.map((shot, idx) => (
-                  <button
-                    key={shot.src}
-                    type="button"
-                    onClick={() => setSlideIdx(idx)}
-                    aria-label={`Ver captura ${idx + 1}: ${shot.caption}`}
-                    aria-current={idx === slideIdx ? "true" : undefined}
-                    className={`h-2 cursor-pointer rounded-full transition-all ${
-                      idx === slideIdx
-                        ? "w-5 bg-[var(--forest)]"
-                        : "w-2 bg-[#b7d9be] hover:bg-[var(--matcha)]"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div
-              className="relative overflow-hidden rounded-[16px] border border-white/80"
-              style={{ backgroundColor: project.color }}
-            >
-              <div className="flex items-center justify-between border-b border-black/5 bg-white/55 px-3.5 py-2 backdrop-blur-[2px]">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#e58bb0]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#f0c078]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#8ec99a]" />
-                </div>
-                <span className="font-mono-ui mr-8 text-[10px] font-medium text-[var(--plum)]">
-                  {project.number} ·{" "}
-                  {project.status === "in-progress" ? "En proceso" : "Completado"}
-                </span>
-              </div>
-
-              <div className="relative grid h-[142px] place-items-center overflow-hidden sm:h-[160px]">
-                {project.previewImage ? (
-                  <Image
-                    src={project.previewImage}
-                    alt={`Vista previa de ${project.name}`}
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="relative z-[1] flex items-center gap-4 rounded-[18px] border border-white/85 bg-white/85 px-5 py-3.5 shadow-[0_8px_22px_rgba(45,27,34,0.08)]">
-                    <ProjectMiniArt
-                      type={project.visualType}
-                      accentColor={project.accentColor}
-                      className="h-11 w-11"
-                    />
-                    <div className="text-left">
-                      <span
-                        className="font-display block text-[24px] font-bold leading-none tracking-[-0.04em]"
-                        style={{ color: project.accentColor }}
+                    <div className="flex items-center justify-center gap-3 sm:gap-5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSlideIdx(
+                            (prev) => (prev - 1 + screenshots.length) % screenshots.length
+                          )
+                        }
+                        aria-label="Captura anterior"
+                        className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e6d09c] bg-white/95 text-[var(--plum)] shadow-xs transition-all hover:scale-105 hover:bg-white"
                       >
-                        {project.mark}
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      </button>
+
+                      {/* Smartphone Mockup Frame */}
+                      <div className="relative h-[320px] w-[162px] shrink-0 overflow-hidden rounded-[26px] border-[6px] border-[#25181e] bg-white shadow-[0_14px_30px_rgba(45,27,34,0.22)] sm:h-[360px] sm:w-[182px]">
+                        <span
+                          className="pointer-events-none absolute top-1.5 left-1/2 z-[2] h-1.5 w-11 -translate-x-1/2 rounded-full bg-[#25181e]/20"
+                          aria-hidden="true"
+                        />
+                        <Image
+                          key={currentShot.src}
+                          src={currentShot.src}
+                          alt={`${project.name} — ${currentShot.caption}`}
+                          fill
+                          sizes="(max-width: 640px) 162px, 182px"
+                          className="object-cover object-top"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSlideIdx((prev) => (prev + 1) % screenshots.length)
+                        }
+                        aria-label="Siguiente captura"
+                        className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#e6d09c] bg-white/95 text-[var(--plum)] shadow-xs transition-all hover:scale-105 hover:bg-white"
+                      >
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <p className="mt-3 text-center text-[12px] font-medium text-[#5e4209]">
+                      {currentShot.caption}
+                    </p>
+                    <div className="mt-2 flex items-center justify-center gap-1.5">
+                      {screenshots.map((shot, idx) => (
+                        <button
+                          key={shot.src}
+                          type="button"
+                          onClick={() => setSlideIdx(idx)}
+                          aria-label={`Ver captura ${idx + 1}: ${shot.caption}`}
+                          aria-current={idx === slideIdx ? "true" : undefined}
+                          className={`h-2 cursor-pointer rounded-full transition-all ${
+                            idx === slideIdx
+                              ? "w-5 bg-[#b87b00]"
+                              : "w-2 bg-[#d9bf82] hover:bg-[#c9a85d]"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : hasCarousel && currentShot ? (
+                  <div
+                    className="relative overflow-hidden rounded-[18px] border border-[#cde6d0] bg-gradient-to-b from-[#f5fff7] to-[#eefaf0] px-3.5 py-3.5 sm:px-4 sm:py-4"
+                    onTouchStart={(e) => {
+                      touchStartX.current = e.touches[0]?.clientX ?? null;
+                    }}
+                    onTouchEnd={(e) => {
+                      if (touchStartX.current === null) return;
+                      const delta =
+                        (e.changedTouches[0]?.clientX ?? touchStartX.current) -
+                        touchStartX.current;
+                      if (Math.abs(delta) > 40) {
+                        setSlideIdx((prev) =>
+                          delta < 0
+                            ? (prev + 1) % screenshots.length
+                            : (prev - 1 + screenshots.length) % screenshots.length
+                        );
+                      }
+                      touchStartX.current = null;
+                    }}
+                  >
+                    {/* Browser Header Bar */}
+                    <div className="mb-2.5 flex items-center justify-between text-[10.5px]">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#f784b4]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#ffe4a8]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#92e1a1]" />
+                      </div>
+                      <span className="font-mono-ui font-medium text-[var(--forest)]">
+                        {slideIdx + 1} / {screenshots.length}
                       </span>
-                      <span className="font-mono-ui mt-1 block text-[9.5px] uppercase tracking-[0.1em] text-[var(--muted-text)]">
-                        {project.shortName}
+                    </div>
+
+                    {/* Desktop Screenshot Frame + Prev/Next Controls */}
+                    <div className="relative overflow-hidden rounded-[12px] border border-[#dceadd] bg-white shadow-[0_8px_22px_rgba(28,87,45,0.08)]">
+                      <div className="relative aspect-[16/10] w-full bg-white">
+                        <Image
+                          key={currentShot.src}
+                          src={currentShot.src}
+                          alt={`${project.name} — ${currentShot.caption}`}
+                          fill
+                          sizes="(max-width: 1024px) 92vw, 490px"
+                          className="object-contain p-1"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSlideIdx(
+                            (prev) => (prev - 1 + screenshots.length) % screenshots.length
+                          )
+                        }
+                        aria-label="Captura anterior"
+                        className="absolute top-1/2 left-2.5 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[#d6e8d9] bg-white/95 text-[var(--plum)] shadow-sm transition-all hover:scale-105 hover:bg-white"
+                      >
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSlideIdx((prev) => (prev + 1) % screenshots.length)
+                        }
+                        aria-label="Siguiente captura"
+                        className="absolute top-1/2 right-2.5 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[#d6e8d9] bg-white/95 text-[var(--plum)] shadow-sm transition-all hover:scale-105 hover:bg-white"
+                      >
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <p className="mt-3 text-center text-[12px] font-medium text-[var(--forest)]">
+                      {currentShot.caption}
+                    </p>
+                    <div className="mt-2 flex items-center justify-center gap-1.5">
+                      {screenshots.map((shot, idx) => (
+                        <button
+                          key={shot.src}
+                          type="button"
+                          onClick={() => setSlideIdx(idx)}
+                          aria-label={`Ver captura ${idx + 1}: ${shot.caption}`}
+                          aria-current={idx === slideIdx ? "true" : undefined}
+                          className={`h-2 cursor-pointer rounded-full transition-all ${
+                            idx === slideIdx
+                              ? "w-5 bg-[var(--forest)]"
+                              : "w-2 bg-[#b7d9be] hover:bg-[var(--matcha)]"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className="relative overflow-hidden rounded-[18px] border border-white/80"
+                    style={{ backgroundColor: project.color }}
+                  >
+                    <div className="flex items-center justify-between border-b border-black/5 bg-white/55 px-4 py-2.5 backdrop-blur-[2px]">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#e58bb0]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#f0c078]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#8ec99a]" />
+                      </div>
+                      <span className="font-mono-ui text-[10px] font-medium text-[var(--plum)]">
+                        {project.number} ·{" "}
+                        {project.status === "in-progress" ? "En proceso" : "Completado"}
                       </span>
+                    </div>
+
+                    <div className="relative grid h-[220px] place-items-center overflow-hidden sm:h-[260px]">
+                      {project.previewImage ? (
+                        <Image
+                          src={project.previewImage}
+                          alt={`Vista previa de ${project.name}`}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="relative z-[1] flex items-center gap-4 rounded-[20px] border border-white/90 bg-white/90 px-6 py-4 shadow-[0_10px_26px_rgba(45,27,34,0.09)]">
+                          {project.iconImage ? (
+                            <Image
+                              src={project.iconImage}
+                              alt={`Logo de ${project.name}`}
+                              width={56}
+                              height={56}
+                              className="h-14 w-14 rounded-[14px] object-cover shadow-xs"
+                            />
+                          ) : (
+                            <ProjectMiniArt
+                              type={project.visualType}
+                              accentColor={project.accentColor}
+                              className="h-12 w-12"
+                            />
+                          )}
+                          <div className="text-left">
+                            <span
+                              className="font-display block text-[24px] font-bold leading-none tracking-[-0.03em]"
+                              style={{ color: project.accentColor }}
+                            >
+                              {project.shortName}
+                            </span>
+                            <span className="font-mono-ui mt-1.5 block text-[10px] uppercase tracking-[0.1em] text-[var(--muted-text)]">
+                              {project.status === "in-progress"
+                                ? "En desarrollo activo"
+                                : project.category}
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
+
+              {/* RIGHT COLUMN: Concise Editorial Info + CTAs (fits cleanly without scrolling on desktop) */}
+              <div className="flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-3">
+                    {project.iconImage && (
+                      <Image
+                        src={project.iconImage}
+                        alt={`Ícono de ${project.name}`}
+                        width={46}
+                        height={46}
+                        className="h-[46px] w-[46px] shrink-0 rounded-[13px] border border-[var(--border)] object-cover shadow-xs"
+                      />
+                    )}
+                    <h2
+                      id="project-dialog-title"
+                      className="font-display text-[24px] font-bold leading-tight tracking-[-0.02em] text-[var(--plum)] sm:text-[28px]"
+                    >
+                      {project.name}
+                    </h2>
+                  </div>
+
+                  <p className="mt-2.5 text-justify text-[13.5px] leading-[1.65] text-[var(--muted-text)] sm:text-[14px]">
+                    {project.description}
+                  </p>
+
+                  {/* Key Highlights */}
+                  <div className="mt-3.5 rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-3.5">
+                    <p className="font-mono-ui mb-2 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--berry-deep)]">
+                      Aspectos clave
+                    </p>
+                    <ul className="space-y-1.5 text-[12.5px] leading-snug text-[var(--plum)] sm:text-[13px]">
+                      {project.highlights.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--berry)]"
+                            aria-hidden="true"
+                          />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Tech Stack */}
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="font-mono-ui rounded-md border border-[var(--border)] bg-[var(--surface-tint)] px-2.5 py-1 text-[11px] font-medium text-[var(--plum)]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Action CTAs — sized cleanly to text & centered */}
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  {project.liveUrl ? (
+                    <>
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[12px] bg-[var(--forest)] px-5 text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(28,87,45,0.22)] transition-all hover:bg-[#236c38]"
+                      >
+                        <span>Ver demo en vivo</span>
+                        <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </a>
+
+                      <a
+                        href={project.repoUrl ?? CONTACT_INFO.githubHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-5 text-[13px] font-bold text-[var(--plum)] transition-all hover:border-[var(--berry)] hover:bg-[var(--surface-tint)] hover:text-[var(--berry-deep)]"
+                      >
+                        <GitHubBrandIcon className="h-4 w-4 shrink-0" />
+                        <span>Repositorio</span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </a>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dialogRef.current?.close();
+                        onContactClick();
+                      }}
+                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[12px] bg-[var(--forest)] px-5 text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(28,87,45,0.22)] transition-all hover:bg-[#236c38]"
+                    >
+                      <span>Hablemos de este proyecto</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
-          )}
-
-          {/* Metadata Strip */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
-            <span className="font-mono-ui font-medium uppercase tracking-[0.11em] text-[var(--berry-deep)]">
-              {project.category}
-            </span>
-            <span className="text-[var(--border)]" aria-hidden="true">
-              ·
-            </span>
-            <span className="font-semibold text-[var(--plum)]">
-              {project.role}
-            </span>
-            <span className="text-[var(--border)]" aria-hidden="true">
-              ·
-            </span>
-            <span className="font-mono-ui text-[var(--muted-text)]">
-              {project.status === "in-progress" ? "En proceso" : project.year}
-            </span>
-          </div>
-
-          <div className="mt-2 flex items-center gap-3">
-            {project.iconImage && (
-              <Image
-                src={project.iconImage}
-                alt={`Ícono de ${project.name}`}
-                width={44}
-                height={44}
-                className="h-11 w-11 shrink-0 rounded-[12px] object-cover shadow-xs"
-              />
-            )}
-            <h2
-              id="project-dialog-title"
-              className="font-display text-[26px] font-bold leading-tight tracking-[-0.02em] text-[var(--plum)] sm:text-[31px]"
-            >
-              {project.name}
-            </h2>
-          </div>
-
-          <p className="mt-2.5 text-justify text-[14.5px] leading-[1.7] text-[var(--muted-text)]">
-            {project.description}
-          </p>
-
-          {/* Key Highlights */}
-          <div className="mt-4 rounded-[16px] border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="font-mono-ui mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--berry-deep)]">
-              Aspectos clave
-            </p>
-            <ul className="space-y-2 text-[13.5px] leading-relaxed text-[var(--plum)]">
-              {project.highlights.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--berry)]"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Tech Stack */}
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {project.stack.map((tech) => (
-              <span
-                key={tech}
-                className="font-mono-ui rounded-md border border-[var(--border)] bg-[var(--surface-tint)] px-2.5 py-1 text-[11px] font-medium text-[var(--plum)]"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-
-          {/* Dual CTAs */}
-          <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {project.liveUrl ? (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[46px] items-center justify-between rounded-[12px] bg-[var(--forest)] px-4 text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(28,87,45,0.22)] transition-all hover:bg-[#236c38]"
-              >
-                <span>Ver demo en vivo</span>
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  dialogRef.current?.close();
-                  onContactClick();
-                }}
-                className="flex min-h-[46px] cursor-pointer items-center justify-between rounded-[12px] bg-[var(--forest)] px-4 text-[13px] font-bold text-white shadow-[0_6px_16px_rgba(28,87,45,0.22)] transition-all hover:bg-[#236c38]"
-              >
-                <span>Hablemos de este proyecto</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-
-            <a
-              href={project.repoUrl ?? CONTACT_INFO.githubHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-[46px] items-center justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 text-[13px] font-bold text-[var(--plum)] transition-all hover:border-[var(--berry)] hover:bg-[var(--surface-tint)] hover:text-[var(--berry-deep)]"
-            >
-              <span className="inline-flex items-center gap-2">
-                <GitHubBrandIcon className="h-4 w-4" />
-                <span>{project.repoUrl ? "Ver código" : "Perfil GitHub"}</span>
-              </span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
           </div>
         </article>
       )}
@@ -492,24 +520,27 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
         }
       }}
     >
-      <article className="cozy-dialog-card relative max-h-[calc(100dvh-24px)] overflow-y-auto rounded-[22px] border border-[#f0bed2] bg-gradient-to-br from-[#fffafc] via-[#fff0f6] to-[#fff7fa] p-5 shadow-[0_24px_64px_rgba(168,28,86,0.2),inset_0_0_0_4px_rgba(255,255,255,0.7)] sm:p-6">
-        <button
-          type="button"
-          onClick={() => dialogRef.current?.close()}
-          aria-label="Cerrar información de contacto"
-          className="absolute top-3.5 right-3.5 z-[2] grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[#efc7d5] bg-[var(--petal)]/75 text-[var(--berry-deep)] transition-all hover:rotate-6 hover:bg-[var(--petal)]"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+      <article className="cozy-dialog-card relative max-h-[calc(100dvh-24px)] overflow-y-auto rounded-[22px] border border-[#f0d0de] bg-[var(--background)] p-5 shadow-[0_24px_64px_rgba(74,43,41,0.2)] sm:p-6">
+        {/* Clean Header Row with aligned Close Button */}
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <p className="font-mono-ui inline-flex rounded-full border border-[#cde6d0] bg-[#eef9f0] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--matcha-ink)]">
+            CONTACTO
+          </p>
 
-        <p className="font-mono-ui mb-2 inline-flex rounded-full bg-[var(--petal)]/80 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--berry-deep)]">
-          CONTACTO
-        </p>
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            aria-label="Cerrar información de contacto"
+            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#f2cadb] bg-[#fff2f7] text-[var(--rose-mid)] transition-all hover:rotate-90 hover:bg-[#ffe4ef]"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
         <div className="mb-2 flex items-center gap-2.5">
           <h2
             id="contact-dialog-title"
-            className="font-display text-[30px] font-bold leading-tight tracking-[-0.02em] text-[var(--plum)] sm:text-[36px]"
+            className="font-display text-[30px] font-bold leading-tight tracking-[-0.02em] text-[var(--rose-mid)] sm:text-[36px]"
           >
             ¡Hablemos!
           </h2>
@@ -518,7 +549,7 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
             alt=""
             width={64}
             height={64}
-            className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_3px_5px_rgba(45,27,34,0.12)] sm:h-16 sm:w-16"
+            className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_3px_5px_rgba(74,43,41,0.12)] sm:h-16 sm:w-16"
           />
         </div>
 
@@ -528,7 +559,7 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
 
         <div className="grid gap-3.5">
           {/* WhatsApp */}
-          <div className="flex items-center gap-3 rounded-[16px] border border-[#f2bfd4] bg-[var(--petal)]/45 p-3.5 transition-all hover:-translate-y-0.5 hover:border-[var(--berry)]">
+          <div className="flex items-center gap-3 rounded-[16px] border border-[#cde6d0] bg-[#f4fbf5] p-3.5 transition-all hover:-translate-y-0.5 hover:border-[var(--matcha-ink)]">
             <a
               href={CONTACT_INFO.whatsappHref}
               target="_blank"
@@ -536,13 +567,13 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
               aria-label={`Abrir chat de WhatsApp al ${CONTACT_INFO.whatsappDisplay}`}
               className="group flex min-w-0 flex-1 flex-col items-start gap-1 text-[var(--plum)]"
             >
-              <span className="text-[12px] font-medium text-[var(--muted-text)]">
+              <span className="text-[12px] font-semibold text-[var(--matcha-ink)]">
                 WhatsApp
               </span>
               <strong className="break-all text-[15px] font-bold text-[var(--plum)]">
                 {CONTACT_INFO.whatsappDisplay}
               </strong>
-              <span className="mt-1.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-[#77c986] bg-[var(--matcha)] px-3.5 text-[12px] font-bold text-[var(--forest)] transition-all group-hover:brightness-95">
+              <span className="mt-1.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-[var(--matcha-ink)] px-3.5 text-[12px] font-bold text-white shadow-[0_4px_12px_rgba(59,122,74,0.2)] transition-all group-hover:bg-[#31683e]">
                 Abrir WhatsApp
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -553,10 +584,10 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
               onClick={() => copyValue(CONTACT_INFO.whatsappDisplay, "phone")}
               aria-label={copied === "phone" ? "Número copiado" : "Copiar número"}
               title="Copiar número"
-              className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[11px] border border-[#e7acc4] bg-white text-[var(--berry-deep)] transition-all hover:border-[var(--berry)] hover:bg-[#fff8fb] active:scale-95"
+              className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[11px] border border-[#cde6d0] bg-white text-[var(--matcha-ink)] transition-all hover:border-[var(--matcha-ink)] hover:bg-[#eef9f0] active:scale-95"
             >
               {copied === "phone" ? (
-                <Check className="h-4 w-4 text-[var(--forest)]" aria-hidden="true" />
+                <Check className="h-4 w-4 text-[var(--matcha-ink)]" aria-hidden="true" />
               ) : (
                 <Copy className="h-4 w-4" aria-hidden="true" />
               )}
@@ -567,7 +598,7 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
           </div>
 
           {/* Gmail */}
-          <div className="flex items-center gap-3 rounded-[16px] border border-[#f2bfd4] bg-[var(--petal)]/45 p-3.5 transition-all hover:-translate-y-0.5 hover:border-[var(--berry)]">
+          <div className="flex items-center gap-3 rounded-[16px] border border-[#f2d3e0] bg-[#fff5f9] p-3.5 transition-all hover:-translate-y-0.5 hover:border-[var(--rose-mid)]">
             <a
               href={CONTACT_INFO.gmailHref}
               target="_blank"
@@ -575,13 +606,13 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
               aria-label={`Redactar correo para ${CONTACT_INFO.email} en Gmail`}
               className="group flex min-w-0 flex-1 flex-col items-start gap-1 text-[var(--plum)]"
             >
-              <span className="text-[12px] font-medium text-[var(--muted-text)]">
+              <span className="text-[12px] font-semibold text-[var(--rose-mid)]">
                 Correo electrónico
               </span>
               <strong className="break-all text-[15px] font-bold text-[var(--plum)]">
                 {CONTACT_INFO.email}
               </strong>
-              <span className="mt-1.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-[#96164b] bg-[var(--berry-deep)] px-3.5 text-[12px] font-bold text-white transition-all group-hover:bg-[var(--berry)]">
+              <span className="mt-1.5 inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] bg-[var(--rose-mid)] px-3.5 text-[12px] font-bold text-white shadow-[0_4px_12px_rgba(217,77,134,0.2)] transition-all group-hover:bg-[#c33e75]">
                 Abrir en Gmail
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -592,10 +623,10 @@ export function ContactDialog({ open, onClose }: ContactDialogProps) {
               onClick={() => copyValue(CONTACT_INFO.email, "email")}
               aria-label={copied === "email" ? "Correo copiado" : "Copiar correo"}
               title="Copiar correo"
-              className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[11px] border border-[#e7acc4] bg-white text-[var(--berry-deep)] transition-all hover:border-[var(--berry)] hover:bg-[#fff8fb] active:scale-95"
+              className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-[11px] border border-[#f2d3e0] bg-white text-[var(--rose-mid)] transition-all hover:border-[var(--rose-mid)] hover:bg-[#fff0f6] active:scale-95"
             >
               {copied === "email" ? (
-                <Check className="h-4 w-4 text-[var(--forest)]" aria-hidden="true" />
+                <Check className="h-4 w-4 text-[var(--matcha-ink)]" aria-hidden="true" />
               ) : (
                 <Copy className="h-4 w-4" aria-hidden="true" />
               )}
