@@ -17,7 +17,6 @@ export interface TechnologyItem {
 export interface StackGroup {
   id: TechCategory;
   title: string;
-  subtitle: string;
   items: string[];
 }
 
@@ -59,16 +58,13 @@ export interface CapabilityItem {
   index: string;
   title: string;
   description: string;
-  tags: string[];
 }
 
 export interface EducationMilestone {
-  period: string;
+  badge: string;
   title: string;
-  context: string;
-  statusLabel: string;
   description: string;
-  points: string[];
+  certificateUrl?: string;
 }
 
 export const BOARD_COLS = 9;
@@ -217,26 +213,22 @@ export const TECHNOLOGIES: TechnologyItem[] = [
 export const STACK_GROUPS: StackGroup[] = [
   {
     id: "frontend",
-    title: "Frontend y UI",
-    subtitle: "Interfaces accesibles, responsivas y con detalle visual",
-    items: ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS", "HTML", "CSS"],
+    title: "Frontend",
+    items: ["Next.js", "React", "TypeScript", "JavaScript", "Tailwind CSS", "HTML / CSS"],
   },
   {
     id: "backend",
-    title: "Backend y Móvil",
-    subtitle: "APIs ordenadas, lógica de negocio y apps Android",
+    title: "Backend y móvil",
     items: ["Kotlin", "Android", "Node.js", "PHP", "Python", "Java", "C / C++"],
   },
   {
     id: "database",
-    title: "Datos y Cloud",
-    subtitle: "Modelado relacional, persistencia local y en la nube",
+    title: "Datos",
     items: ["PostgreSQL", "Supabase", "SQLite / Room"],
   },
   {
     id: "tools",
-    title: "Diseño y Herramientas",
-    subtitle: "Compilación, control de versiones, despliegue y prototipado",
+    title: "Herramientas",
     items: ["Gradle", "Git", "GitHub", "Vercel", "Figma"],
   },
 ];
@@ -246,25 +238,19 @@ export const CAPABILITIES: CapabilityItem[] = [
     id: "uiux",
     index: "01",
     title: "Interfaces y UI/UX",
-    description:
-      "Diseño pantallas claras, consistentes y fáciles de recorrer, cuidando la jerarquía visual, el contraste y los pequeños detalles interactivos.",
-    tags: ["Diseño responsivo", "Componentes reutilizables", "Accesibilidad"],
+    description: "Pantallas claras, consistentes y accesibles.",
   },
   {
     id: "fullstack",
     index: "02",
     title: "Desarrollo Full Stack",
-    description:
-      "Conecto la interfaz con la lógica del servidor y las reglas de negocio para construir aplicaciones web y móviles ordenadas y mantenibles.",
-    tags: ["React / Next.js", "Kotlin / Android", "APIs REST"],
+    description: "Web y móvil, de la interfaz a la lógica del servidor.",
   },
   {
     id: "data",
     index: "03",
-    title: "Datos y Arquitectura",
-    description:
-      "Estructuro bases de datos relacionales, autenticación y modelos de información claros para que cada flujo funcione con confiabilidad.",
-    tags: ["PostgreSQL", "Supabase", "Modelado relacional"],
+    title: "Datos",
+    description: "Bases de datos relacionales y autenticación.",
   },
 ];
 
@@ -502,43 +488,16 @@ export const PROJECTS: ProjectItem[] = [
 
 export const EDUCATION_MILESTONES: EducationMilestone[] = [
   {
-    period: "ACTUALIDAD",
+    badge: "En curso",
     title: "Licenciatura en Informática",
-    context: "Formación universitaria",
-    statusLabel: "En curso",
     description:
-      "Construyendo una base sólida en fundamentos de programación, estructuras de datos, bases de datos relacionales e ingeniería de software.",
-    points: [
-      "Algoritmos y resolución de problemas",
-      "Modelado de datos",
-      "Desarrollo web y móvil",
-    ],
+      "Programación, estructuras de datos, bases de datos e ingeniería de software.",
   },
   {
-    period: "PRÁCTICA CONTINUA",
-    title: "Proyectos Académicos y Personales",
-    context: "Aprendizaje basado en proyectos",
-    statusLabel: "Portafolio activo",
-    description:
-      "Aplicación práctica de lo aprendido diseñando y programando soluciones completas de inicio a fin, desde sistemas de gestión hasta apps móviles y e-commerce.",
-    points: [
-      "3 proyectos completados",
-      "2 en desarrollo activo",
-      "Código versionado en GitHub",
-    ],
-  },
-  {
-    period: "ESPECIALIZACIÓN",
-    title: "Enfoque en Full Stack y UI/UX",
-    context: "Ruta de crecimiento",
-    statusLabel: "Objetivo profesional",
-    description:
-      "Perfeccionamiento constante en ecosistemas modernos de frontend, desarrollo Android en Kotlin, diseño de interfaces centradas en el usuario e integración con backends confiables.",
-    points: [
-      "React y Next.js",
-      "Kotlin y Android",
-      "PostgreSQL y Supabase",
-    ],
+    badge: "2026",
+    title: "Especialización en Diseño UX/UI: de la investigación a la accesibilidad",
+    description: "Domestika",
+    certificateUrl: "/certificado-ux-ui.pdf",
   },
 ];
 

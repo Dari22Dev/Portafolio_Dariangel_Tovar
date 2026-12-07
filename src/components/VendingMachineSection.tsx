@@ -183,8 +183,8 @@ export function VendingMachineSection({
           >
             La máquina de proyectos
           </h2>
-          <p className="mt-1 max-w-[540px] text-justify text-[14px] leading-relaxed text-[var(--muted-text)]">
-            Elige un proyecto, toca Insert Coin y pulsa Sacar — o haz clic directo en Retirar (o doble clic en la cápsula).
+          <p className="mt-1 max-w-[540px] text-left text-[14px] leading-relaxed text-[var(--muted-text)]">
+            Elige un proyecto y pulsa Retirar (o toca Insert Coin y luego Sacar).
           </p>
         </div>
 
@@ -282,7 +282,7 @@ export function VendingMachineSection({
                 <h3 className="font-display text-[21px] font-bold leading-snug tracking-[-0.015em] text-[var(--plum)]">
                   {project.name}
                 </h3>
-                <p className="mt-2 text-justify text-[13.5px] leading-relaxed text-[var(--muted-text)]">
+                <p className="mt-2 text-left text-[13.5px] leading-relaxed text-[var(--muted-text)]">
                   {project.summary}
                 </p>
 
@@ -459,7 +459,7 @@ export function VendingMachineSection({
                         <p
                           key={proj.number}
                           aria-hidden={!isCurrent || undefined}
-                          className={`col-start-1 row-start-1 text-justify text-[11px] leading-[1.45] text-[var(--muted-text)] transition-opacity duration-150 ${
+                          className={`col-start-1 row-start-1 text-left text-[11px] leading-[1.45] text-[var(--muted-text)] transition-opacity duration-150 ${
                             isCurrent
                               ? "opacity-100"
                               : "pointer-events-none invisible select-none opacity-0"

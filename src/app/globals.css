@@ -21,9 +21,9 @@
   --plum: #2d1b22;
   --forest: #1c572d;
   --berry-deep: #a81c56;
-  --rose-mid: #d94d86;
+  --rose-mid: #c23670;
   --rose-soft: #f48fb6;
-  --matcha-ink: #3b7a4a;
+  --matcha-ink: #347043;
   --matcha-mid: #73ba82;
 
   /* Superficies cálidas */
@@ -59,6 +59,15 @@ body {
 
 .font-mono-ui {
   font-family: var(--font-mono), "DM Mono", ui-monospace, monospace;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 ::selection {

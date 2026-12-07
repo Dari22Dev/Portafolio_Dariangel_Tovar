@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Portafolio- Dariangel Tovar",
   description:
-    "Portafolio de Dariangel Tovar, estudiante de Licenciatura en Informática enfocada en desarrollo Full Stack y diseño de interfaces ordenadas, confiables y fáciles de usar.",
+    "Portafolio de Dariangel Tovar, estudiante de Licenciatura en Informática enfocada en desarrollo Full Stack y diseño UI/UX.",
   keywords: [
     "Dariangel Tovar",
     "Desarrolladora Full Stack",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Portafolio- Dariangel Tovar",
     description:
-      "Proyectos web, stack interactivo y soluciones digitales ordenadas, confiables y fáciles de usar.",
+      "Proyectos web y móviles, stack interactivo y experiencia en desarrollo Full Stack y UI/UX.",
     type: "website",
     locale: "es_ES",
   },

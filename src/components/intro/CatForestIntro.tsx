@@ -1,6 +1,6 @@
 "use client";
 
-import { FastForward, Volume2, VolumeX } from "lucide-react";
+import { FastForward } from "lucide-react";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { FollowRingButton } from "./FollowRingButton";
 import { ForestScene25D } from "./ForestScene25D";
@@ -22,71 +22,113 @@ function easeWalkProgress(t: number): number {
 export function CatForestIntro({ onComplete }: CatForestIntroProps) {
   const [phase, setPhase] = useState<IntroPhase>("encounter");
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [soundPlaying, setSoundPlaying] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const phaseRef = useRef<IntroPhase>("encounter");
   const walkStartRef = useRef<number | null>(null);
   const timersRef = useRef<number[]>([]);
   const audioRef = useRef<IntroSoundscape | null>(null);
+  const bgmRef = useRef<HTMLAudioElement | null>(null);
+  const bgmFadeRef = useRef<number | null>(null);
+
+  const tryPlayBgm = useCallback(() => {
+    const el = bgmRef.current;
+    if (!el || !el.paused) return;
+    el.muted = false;
+    el.volume = 0.5;
+    void el.play().catch(() => {
+      // Blocked until user gesture; one-shot unlock listeners handle retry.
+    });
+  }, []);
+
+  const fadeOutBgm = useCallback((durationMs = 520) => {
+    const el = bgmRef.current;
+    if (!el) return;
+    if (bgmFadeRef.current !== null) {
+      window.clearInterval(bgmFadeRef.current);
+      bgmFadeRef.current = null;
+    }
+    if (el.paused) return;
+    const startVol = el.volume;
+    const steps = 12;
+    const stepMs = Math.max(16, Math.round(durationMs / steps));
+    let currentStep = 0;
+    bgmFadeRef.current = window.setInterval(() => {
+      currentStep += 1;
+      const ratio = Math.max(0, 1 - currentStep / steps);
+      el.volume = startVol * ratio;
+      if (currentStep >= steps) {
+        if (bgmFadeRef.current !== null) {
+          window.clearInterval(bgmFadeRef.current);
+          bgmFadeRef.current = null;
+        }
+        el.pause();
+        el.currentTime = 0;
+      }
+    }, stepMs);
+  }, []);
 
   useEffect(() => {
     phaseRef.current = phase;
   }, [phase]);
 
-  // Initialize relaxing ambient Web Audio soundscape + auto-unlock on first user gesture
+  // Always-on looping intro music via native <audio> (volume 0.5, unmuted)
+  // Autoplay on mount; if blocked by browser policy, retry on first user gesture ({ once: true }).
   useEffect(() => {
-    const sound = new IntroSoundscape((running) => {
-      setSoundPlaying(running);
-    });
+    const sound = new IntroSoundscape();
     audioRef.current = sound;
 
-    const tryStartAudio = () => {
-      if (!sound.isEnabled() || sound.isRunning()) return;
-      void sound.start();
-    };
+    const el = bgmRef.current;
+    if (el) {
+      el.currentTime = 0;
+      el.muted = false;
+      el.volume = 0.5;
+      el.loop = true;
+    }
 
-    // Attempt immediate autoplay right on load
-    tryStartAudio();
-
-    // Seamlessly unlock on the very first tap/click/key anywhere in the window if browser deferred autoplay
     const unlockEvents: (keyof WindowEventMap)[] = [
       "pointerdown",
-      "pointerup",
-      "click",
       "touchstart",
       "keydown",
     ];
-    for (const evt of unlockEvents) {
-      window.addEventListener(evt, tryStartAudio, { capture: true, passive: true });
+    let unlocked = false;
+    const onFirstGesture = () => {
+      if (unlocked) return;
+      unlocked = true;
+      for (const evt of unlockEvents) {
+        window.removeEventListener(evt, onFirstGesture, true);
+      }
+      tryPlayBgm();
+    };
+
+    if (el) {
+      el.play().catch(() => {
+        for (const evt of unlockEvents) {
+          window.addEventListener(evt, onFirstGesture, {
+            once: true,
+            capture: true,
+            passive: true,
+          });
+        }
+      });
     }
 
     return () => {
       for (const evt of unlockEvents) {
-        window.removeEventListener(evt, tryStartAudio, { capture: true });
+        window.removeEventListener(evt, onFirstGesture, true);
+      }
+      if (bgmFadeRef.current !== null) {
+        window.clearInterval(bgmFadeRef.current);
+        bgmFadeRef.current = null;
+      }
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
       }
       sound.fadeOutAndDispose(320);
       audioRef.current = null;
     };
-  }, []);
-
-  const handleToggleSound = useCallback(async () => {
-    const sound = audioRef.current;
-    if (!sound) return;
-
-    // If enabled on load but browser suspended autoplay, clicking the sound button starts it!
-    if (soundEnabled && !sound.isRunning()) {
-      const started = await sound.start();
-      setSoundPlaying(started);
-      return;
-    }
-
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    const running = await sound.setEnabled(next);
-    setSoundPlaying(running);
-  }, [soundEnabled]);
+  }, [tryPlayBgm]);
 
   // Detect prefers-reduced-motion
   useEffect(() => {
@@ -117,13 +159,14 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
 
   const finishIntro = useCallback(() => {
     clearScheduledTimers();
+    fadeOutBgm(580);
     audioRef.current?.fadeOutAndDispose(620);
     setPhase("dissolving");
     const id = window.setTimeout(() => {
       onComplete();
     }, 640);
     timersRef.current.push(id);
-  }, [clearScheduledTimers, onComplete]);
+  }, [clearScheduledTimers, fadeOutBgm, onComplete]);
 
   // Scene 1 beat: Encounter (curious look) -> Invite (turn back + speech bubble + "Seguir")
   useEffect(() => {
@@ -150,6 +193,7 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
   // Trigger Scene 2 (Walk) -> Scene 3 (Symmetrical Double-Door Opening & Seamless Glide-Through)
   const handleStartWalk = useCallback(() => {
     if (phaseRef.current !== "invite") return;
+    tryPlayBgm();
     walkStartRef.current = performance.now();
     setPhase("walking");
 
@@ -159,7 +203,6 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     if (audioRef.current?.isEnabled()) {
       audioRef.current.playFollowSparkle();
       audioRef.current.startFootsteps(walkDurationMs);
-      setSoundPlaying(true);
     }
 
     const toOpenId = window.setTimeout(() => {
@@ -172,7 +215,7 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     }, walkDurationMs);
 
     timersRef.current.push(toOpenId);
-  }, [finishIntro, reducedMotion]);
+  }, [finishIntro, reducedMotion, tryPlayBgm]);
 
   // 60 FPS GPU-accelerated Parallax (Desktop mouse + Mobile gyroscope/ambient) & Walk Head-Bobbing
   useEffect(() => {
@@ -299,39 +342,25 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
         } as CSSProperties
       }
     >
+      {/* Background looping audio (unmuted, volume 0.5, preload="auto") */}
+      <audio
+        ref={bgmRef}
+        src="/audio/intro-forest.wav"
+        preload="auto"
+        loop
+        playsInline
+        aria-hidden="true"
+      />
+
       {/* 2.5D Pine Forest + Grounded Storybook Double-Door Stage */}
       <ForestScene25D doorOpen={isDoorOpen} zoomingThrough={isDoorOpen} />
 
-      {/* Top-Right Controls: Ambient Sound Toggle + Discreet "Saltar intro" */}
-      <div className="absolute top-4 right-4 z-30 flex items-center gap-2 sm:top-6 sm:right-6">
-        <button
-          type="button"
-          onClick={handleToggleSound}
-          aria-label={soundEnabled ? "Silenciar sonido ambiente" : "Activar sonido ambiente"}
-          title={soundEnabled ? "Silenciar sonido" : "Activar sonido relajante"}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#84B587]/80 bg-[#FFFDF9]/90 px-3 py-1.5 text-[12px] font-semibold text-[#244A36] shadow-[0_6px_18px_rgba(27,56,41,0.16)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#4A7C59] hover:bg-[#FFFDF9] sm:px-3.5 sm:py-2"
-        >
-          {soundEnabled ? (
-            <Volume2
-              className={`h-3.5 w-3.5 ${soundPlaying ? "text-[#4A7C59]" : "text-[#4A2B29]/75"}`}
-              aria-hidden="true"
-            />
-          ) : (
-            <VolumeX className="h-3.5 w-3.5 text-[#4A2B29]/60" aria-hidden="true" />
-          )}
-          <span className="hidden sm:inline">
-            {!soundEnabled
-              ? "Silencio"
-              : soundPlaying
-                ? "Sonido"
-                : "Activar sonido"}
-          </span>
-        </button>
-
+      {/* Top-Right Discreet "Saltar intro" Button */}
+      <div className="absolute top-4 right-4 z-30 flex items-center sm:top-6 sm:right-6">
         <button
           type="button"
           onClick={finishIntro}
-          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F699A8]/80 bg-[#FFFDF9]/90 px-3.5 py-1.5 text-[12px] font-semibold text-[#4A2B29] shadow-[0_6px_18px_rgba(27,56,41,0.16)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#9B1B56] hover:bg-[#FFFDF9] hover:text-[#9B1B56] sm:px-4 sm:py-2 sm:text-[12.5px]"
+          className="group inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#F699A8]/80 bg-[#FFFDF9]/90 px-4 py-2 text-[12.5px] font-semibold text-[#4A2B29] shadow-[0_6px_18px_rgba(27,56,41,0.16)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#9B1B56] hover:bg-[#FFFDF9] hover:text-[#9B1B56]"
         >
           <span>Saltar intro</span>
           <FastForward
@@ -343,17 +372,13 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
 
       {/* Center Character Layer: Full-Body Custom-Illustrated Orange Tabby Cat */}
       <div
-        className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center justify-end"
+        className="pointer-events-none absolute inset-x-0 bottom-[23dvh] z-20 flex flex-col items-center justify-end will-change-transform"
         style={{
-          bottom:
-            phase === "walking" || isDoorOpen
-              ? "calc(23dvh + var(--walk, 0) * 12dvh)"
-              : "23dvh",
           transformOrigin: "bottom center",
           transform: isDoorOpen
-            ? "translate3d(calc(var(--px, 0) * -8px), 0px, 0) scale(0.74)"
+            ? "translate3d(calc(var(--px, 0) * -8px), -12dvh, 0) scale(0.74)"
             : phase === "walking"
-              ? "translate3d(calc(var(--px, 0) * -14px + var(--bob-x, 0px) * 0.35), calc(var(--py, 0) * -6px), 0) scale(calc(0.96 - var(--walk, 0) * 0.22))"
+              ? "translate3d(calc(var(--px, 0) * -14px + var(--bob-x, 0px) * 0.35), calc(var(--py, 0) * -6px - var(--walk, 0) * 12dvh), 0) scale(calc(0.96 - var(--walk, 0) * 0.22))"
               : "translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -8px), 0)",
           opacity: isDoorOpen ? 0 : 1,
           transition: isDoorOpen
@@ -374,11 +399,11 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
           </div>
         )}
 
-        {/* Real Transparent Illustrated Sprite Cat */}
+        {/* Real Transparent Illustrated WebP Sprite Cat */}
         <KawaiiFullBodyCat
           pose={catPose}
           curious={phase === "encounter"}
-          className="h-[184px] w-[184px] sm:h-[224px] sm:w-[224px] md:h-[244px] md:w-[244px]"
+          className="h-[clamp(165px,48vw,210px)] w-[clamp(165px,48vw,210px)] md:h-[244px] md:w-[244px]"
         />
       </div>
 

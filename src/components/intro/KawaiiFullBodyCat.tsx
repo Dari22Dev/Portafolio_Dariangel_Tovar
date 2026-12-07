@@ -15,12 +15,29 @@ interface KawaiiFullBodyCatProps {
  * matching the exact art style, proportions, and warm #4A2B29 outlines of the portfolio mascot.
  * All 4 sprite frames remain pre-mounted for zero-flicker transitions and smooth 60 FPS walk cycles.
  */
+const CAT_SPRITES = [
+  { id: "front", base: "/images/intro/cat-front" },
+  { id: "lookback", base: "/images/intro/cat-lookback" },
+  { id: "walk-1", base: "/images/intro/cat-walk-1" },
+  { id: "walk-2", base: "/images/intro/cat-walk-2" },
+] as const;
+
 export function KawaiiFullBodyCat({
   pose,
   curious = false,
-  className = "h-[188px] w-[188px] sm:h-[224px] sm:w-[224px]",
+  className = "h-[clamp(165px,48vw,210px)] w-[clamp(165px,48vw,210px)] md:h-[244px] md:w-[244px]",
 }: KawaiiFullBodyCatProps) {
   const [walkFrame, setWalkFrame] = useState<0 | 1>(0);
+
+  // Preload WebP cat sprites once on mount for zero-flicker pose swaps
+  useEffect(() => {
+    const isMobile = window.matchMedia("(max-width: 767px)").matches;
+    for (const sprite of CAT_SPRITES) {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = isMobile ? `${sprite.base}-sm.webp` : `${sprite.base}.webp`;
+    }
+  }, []);
 
   // Alternate rear-view walk frames smoothly while leading the visitor down the trail
   useEffect(() => {
@@ -84,45 +101,28 @@ export function KawaiiFullBodyCat({
               : undefined,
         }}
       >
-        {/* Front sitting sprite (Scene 1: Encounter) */}
-        <img
-          src="/images/intro/cat-front.png"
-          alt=""
-          draggable={false}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(74,43,41,0.12)] transition-opacity duration-200 ${
-            activeSprite === "front" ? "opacity-100" : "opacity-0"
-          }`}
-        />
-
-        {/* Lookback inviting sprite (Scene 1: Invite) */}
-        <img
-          src="/images/intro/cat-lookback.png"
-          alt=""
-          draggable={false}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(74,43,41,0.12)] transition-opacity duration-200 ${
-            activeSprite === "lookback" ? "opacity-100" : "opacity-0"
-          }`}
-        />
-
-        {/* Rear walk frame 1 (left paw lifted, tail left) */}
-        <img
-          src="/images/intro/cat-walk-1.png"
-          alt=""
-          draggable={false}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(74,43,41,0.12)] ${
-            activeSprite === "walk-1" ? "opacity-100" : "opacity-0"
-          }`}
-        />
-
-        {/* Rear walk frame 2 (right paw lifted, tail right) */}
-        <img
-          src="/images/intro/cat-walk-2.png"
-          alt=""
-          draggable={false}
-          className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(74,43,41,0.12)] ${
-            activeSprite === "walk-2" ? "opacity-100" : "opacity-0"
-          }`}
-        />
+        {CAT_SPRITES.map((sprite) => {
+          const isActive = activeSprite === sprite.id;
+          const fadeTransition =
+            sprite.id === "front" || sprite.id === "lookback"
+              ? "transition-opacity duration-200"
+              : "";
+          return (
+            <img
+              key={sprite.id}
+              src={`${sprite.base}.webp`}
+              srcSet={`${sprite.base}-sm.webp 280w, ${sprite.base}.webp 512w`}
+              sizes="(max-width: 767px) 50vw, 244px"
+              alt=""
+              draggable={false}
+              decoding="async"
+              loading="eager"
+              className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(74,43,41,0.12)] ${fadeTransition} ${
+                isActive ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          );
+        })}
       </div>
     </div>
   );

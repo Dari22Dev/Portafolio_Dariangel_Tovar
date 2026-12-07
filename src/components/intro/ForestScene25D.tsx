@@ -287,7 +287,7 @@ export function ForestScene25D({
 }: ForestScene25DProps) {
   return (
     <div
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform"
       style={
         {
           // Anchored directly to the exact doorway portal center so zooming glides cleanly inside
@@ -448,28 +448,28 @@ export function ForestScene25D({
           fillMain="#84B587"
           fillShade="#4A7C59"
           fillHighlight="#B8D8BA"
-          className="absolute bottom-[40%] left-[22%] h-[155px] w-[108px] opacity-90 sm:h-[205px] sm:w-[140px]"
+          className="absolute bottom-[40%] left-[16%] aspect-[180/260] h-auto w-[clamp(86px,26vw,116px)] opacity-90 md:left-[22%] md:h-[205px] md:w-[140px]"
           swayDelay="-0.6s"
         />
         <KawaiiPineTree
           fillMain="#84B587"
           fillShade="#4A7C59"
           fillHighlight="#B8D8BA"
-          className="absolute right-[22%] bottom-[40%] h-[155px] w-[108px] opacity-90 sm:h-[205px] sm:w-[140px]"
+          className="absolute right-[16%] bottom-[40%] aspect-[180/260] h-auto w-[clamp(86px,26vw,116px)] opacity-90 md:right-[22%] md:h-[205px] md:w-[140px]"
           swayDelay="-2.1s"
         />
         <KawaiiPineTree
           fillMain="#B8D8BA"
           fillShade="#84B587"
           fillHighlight="#FFFDF9"
-          className="absolute bottom-[44%] left-[34%] h-[120px] w-[84px] opacity-85 sm:h-[155px] sm:w-[110px]"
+          className="absolute bottom-[44%] left-[31%] aspect-[180/260] h-auto w-[clamp(68px,20vw,92px)] opacity-85 md:left-[34%] md:h-[155px] md:w-[110px]"
           swayDelay="-1.2s"
         />
         <KawaiiPineTree
           fillMain="#B8D8BA"
           fillShade="#84B587"
           fillHighlight="#FFFDF9"
-          className="absolute right-[34%] bottom-[44%] h-[120px] w-[84px] opacity-85 sm:h-[155px] sm:w-[110px]"
+          className="absolute right-[31%] bottom-[44%] aspect-[180/260] h-auto w-[clamp(68px,20vw,92px)] opacity-85 md:right-[34%] md:h-[155px] md:w-[110px]"
           swayDelay="-3.0s"
         />
         {/* Small flowering bushes tucked subtly beside the distant pines */}
@@ -507,7 +507,7 @@ export function ForestScene25D({
         }}
       >
         <div
-          className="absolute bottom-[24%] left-[4%] sm:left-[10%]"
+          className="absolute bottom-[25%] -left-[3%] md:bottom-[24%] md:left-[10%]"
           style={{
             transform:
               "translate3d(calc(var(--walk, 0) * -24vw), calc(var(--walk, 0) * 14vh), 0) scale(calc(1 + var(--walk, 0) * 0.95))",
@@ -517,17 +517,17 @@ export function ForestScene25D({
             fillMain="#4A7C59"
             fillShade="#244A36"
             fillHighlight="#84B587"
-            className="h-[220px] w-[150px] sm:h-[310px] sm:w-[215px]"
+            className="aspect-[180/260] h-auto w-[clamp(112px,33vw,152px)] md:h-[310px] md:w-[215px]"
             swayDelay="-0.4s"
           />
           <KawaiiFlowerBush
             fillMain="#4A7C59"
             fillLight="#84B587"
-            className="absolute -right-8 -bottom-2 h-[54px] w-[92px] sm:-right-10 sm:h-[68px] sm:w-[116px]"
+            className="absolute -right-6 -bottom-2 h-[44px] w-[76px] md:-right-10 md:h-[68px] md:w-[116px]"
           />
         </div>
         <div
-          className="absolute right-[4%] bottom-[24%] sm:right-[10%]"
+          className="absolute -right-[3%] bottom-[25%] md:right-[10%] md:bottom-[24%]"
           style={{
             transform:
               "translate3d(calc(var(--walk, 0) * 24vw), calc(var(--walk, 0) * 14vh), 0) scale(calc(1 + var(--walk, 0) * 0.95))",
@@ -537,13 +537,13 @@ export function ForestScene25D({
             fillMain="#4A7C59"
             fillShade="#244A36"
             fillHighlight="#84B587"
-            className="h-[220px] w-[150px] sm:h-[310px] sm:w-[215px]"
+            className="aspect-[180/260] h-auto w-[clamp(112px,33vw,152px)] md:h-[310px] md:w-[215px]"
             swayDelay="-2.5s"
           />
           <KawaiiFlowerBush
             fillMain="#4A7C59"
             fillLight="#84B587"
-            className="absolute -bottom-2 -left-8 h-[54px] w-[92px] sm:-left-10 sm:h-[68px] sm:w-[116px]"
+            className="absolute -bottom-2 -left-6 h-[44px] w-[76px] md:-left-10 md:h-[68px] md:w-[116px]"
           />
         </div>
       </div>
@@ -557,7 +557,7 @@ export function ForestScene25D({
         }}
       >
         <div
-          className="absolute bottom-[8%] -left-[12%] sm:-left-[4%]"
+          className="absolute bottom-[10%] -left-[12%] md:bottom-[8%] md:-left-[4%]"
           style={{
             transform:
               "translate3d(calc(var(--walk, 0) * -38vw), calc(var(--walk, 0) * 24vh), 0) scale(calc(1 + var(--walk, 0) * 1.45))",
@@ -568,12 +568,12 @@ export function ForestScene25D({
             fillMain="#244A36"
             fillShade="#1B3829"
             fillHighlight="#4A7C59"
-            className="h-[290px] w-[205px] sm:h-[400px] sm:w-[280px]"
+            className="aspect-[180/260] h-auto w-[clamp(124px,36vw,168px)] md:h-[400px] md:w-[280px]"
             swayDelay="-1.5s"
           />
         </div>
         <div
-          className="absolute -right-[12%] bottom-[8%] sm:-right-[4%]"
+          className="absolute -right-[12%] bottom-[10%] md:-right-[4%] md:bottom-[8%]"
           style={{
             transform:
               "translate3d(calc(var(--walk, 0) * 38vw), calc(var(--walk, 0) * 24vh), 0) scale(calc(1 + var(--walk, 0) * 1.45))",
@@ -584,7 +584,7 @@ export function ForestScene25D({
             fillMain="#244A36"
             fillShade="#1B3829"
             fillHighlight="#4A7C59"
-            className="h-[290px] w-[205px] sm:h-[400px] sm:w-[280px]"
+            className="aspect-[180/260] h-auto w-[clamp(124px,36vw,168px)] md:h-[400px] md:w-[280px]"
             swayDelay="-3.4s"
           />
         </div>
@@ -599,7 +599,7 @@ export function ForestScene25D({
         }}
       >
         <div
-          className="absolute -bottom-[10%] -left-[22%] sm:-left-[11%]"
+          className="absolute -bottom-[8%] -left-[18%] md:-bottom-[10%] md:-left-[11%]"
           style={{
             transform:
               "translate3d(calc(var(--walk, 0) * -46vw), calc(var(--walk, 0) * 26vh), 0) scale(calc(1 + var(--walk, 0) * 1.7))",
@@ -610,12 +610,12 @@ export function ForestScene25D({
             fillMain="#1B3829"
             fillShade="#1B3829"
             fillHighlight="#244A36"
-            className="h-[340px] w-[240px] sm:h-[460px] sm:w-[320px]"
+            className="aspect-[180/260] h-auto w-[clamp(136px,39vw,182px)] md:h-[460px] md:w-[320px]"
             swayDelay="-0.9s"
           />
         </div>
         <div
-          className="absolute -right-[22%] -bottom-[10%] sm:-right-[11%]"
+          className="absolute -right-[18%] -bottom-[8%] md:-right-[11%] md:-bottom-[10%]"
           style={{
             transform:
               "translate3d(calc(var(--walk, 0) * 46vw), calc(var(--walk, 0) * 26vh), 0) scale(calc(1 + var(--walk, 0) * 1.7))",
@@ -626,7 +626,7 @@ export function ForestScene25D({
             fillMain="#1B3829"
             fillShade="#1B3829"
             fillHighlight="#244A36"
-            className="h-[340px] w-[240px] sm:h-[460px] sm:w-[320px]"
+            className="aspect-[180/260] h-auto w-[clamp(136px,39vw,182px)] md:h-[460px] md:w-[320px]"
             swayDelay="-2.8s"
           />
         </div>
@@ -643,7 +643,9 @@ export function ForestScene25D({
         {FLOATING_PETALS.map((p, idx) => (
           <span
             key={`petal-${idx}`}
-            className="intro-petal-drift absolute rounded-tl-[70%] rounded-tr-[30%] rounded-br-[70%] rounded-bl-[30%]"
+            className={`intro-petal-drift absolute rounded-tl-[70%] rounded-tr-[30%] rounded-br-[70%] rounded-bl-[30%] ${
+              idx >= 3 ? "hidden md:block" : ""
+            }`}
             style={{
               left: p.left,
               top: p.top,
@@ -659,7 +661,9 @@ export function ForestScene25D({
         {FIREFLIES.map((f, idx) => (
           <span
             key={`firefly-${idx}`}
-            className="intro-firefly absolute rounded-full bg-[#FFFDF9]"
+            className={`intro-firefly absolute rounded-full bg-[#FFFDF9] ${
+              idx >= 3 ? "hidden md:block" : ""
+            }`}
             style={{
               left: f.left,
               top: f.top,

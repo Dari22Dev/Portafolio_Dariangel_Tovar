@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -500,16 +500,10 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
   const [pickupBurst, setPickupBurst] = useState<PickupBurst | null>(null);
   const [activeTechIndex, setActiveTechIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [paused, setPaused] = useState(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const pausedRef = useRef(false);
   const inViewRef = useRef(false);
   const blockedRef = useRef(isIntroActive);
-
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     blockedRef.current = isIntroActive;
@@ -881,8 +875,8 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      // Wait patiently at 0/13 until intro finishes AND user scrolls down to the snake section
-      if (pausedRef.current || blockedRef.current || !inViewRef.current) {
+      // Wait patiently until intro finishes AND user scrolls down to the snake section
+      if (blockedRef.current || !inViewRef.current) {
         eng.slitherPhase += dt * 2.1;
         eng.blinkTimer -= dt;
         if (eng.blinkTimer <= 0) {
@@ -1057,91 +1051,72 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
         >
           Herramientas y tecnologías
         </h2>
-        <p className="max-w-[600px] text-justify text-[15px] leading-[1.7] text-[var(--muted-text)] sm:text-[16px]">
-          Una muestra interactiva de las herramientas y lenguajes con los que trabajo en mis proyectos web y móviles. Cada tecnología recogida aparece con su nombre para identificarla de inmediato.
+        <p className="max-w-[600px] text-left text-[15px] leading-[1.7] text-[var(--muted-text)] sm:text-[16px]">
+          Herramientas con las que trabajo.
         </p>
       </div>
 
       <div className="rounded-[20px] border border-[var(--matcha)] bg-gradient-to-br from-[#fffdfb] via-[#f9fff9] to-[#f1fdf3] p-3 shadow-[0_12px_32px_rgba(28,87,45,0.06)] sm:p-5">
-        {/* Toolbar */}
-        <div className="mb-3.5 flex flex-wrap items-end justify-between gap-3 sm:mb-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="flex items-center gap-2 text-[12px] font-bold text-[var(--forest)] sm:text-[13px]">
-              <span
-                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--matcha)] ring-4 ring-[var(--mint-soft)]/70"
-                aria-hidden="true"
-              />
-              Tecnologías recogidas
-            </p>
-            <div className="flex min-h-[32px] flex-wrap items-center gap-1.5">
-              {collected.length === 0 ? (
-                <span className="text-[12px] font-medium text-[#4e7457]">
-                  Recorriendo el stack...
-                </span>
-              ) : (
-                collected.map((idx) => {
-                  const tech = TECHNOLOGIES[idx];
-                  return (
-                    <span
-                      key={tech.name}
-                      className="animate-collected-pop inline-flex items-center gap-1.5 rounded-[10px] border border-[#cde8d1] bg-white py-1 pr-2.5 pl-1.5 text-[11.5px] font-semibold text-[var(--plum)] shadow-[0_2px_6px_rgba(28,87,45,0.06)] transition-transform hover:-translate-y-0.5"
-                    >
-                      <span className="grid h-5 w-5 shrink-0 place-items-center">
-                        <TechIcon tech={tech} />
-                      </span>
-                      <span>{tech.name}</span>
-                    </span>
-                  );
-                })
-              )}
-            </div>
-          </div>
+        {/* Card Header: Title + discreet Reset button (+ desktop counter) */}
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-2 text-[12.5px] font-bold text-[var(--forest)] sm:text-[13px]">
+            <span
+              className="inline-block h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--matcha)] ring-4 ring-[var(--mint-soft)]/70"
+              aria-hidden="true"
+            />
+            Tecnologías recogidas
+          </p>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             {!reducedMotion && (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setPaused((p) => !p)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#d1e7d4] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#2b5b39] transition-colors hover:bg-[#f2faf3]"
-                >
-                  {paused ? (
-                    <>
-                      <Play className="h-3 w-3" aria-hidden="true" />
-                      <span>Reanudar</span>
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="h-3 w-3" aria-hidden="true" />
-                      <span>Pausar</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetSnake}
-                  aria-label="Reiniciar recorrido de la serpiente"
-                  title="Reiniciar recorrido"
-                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#d1e7d4] bg-white text-[#2b5b39] transition-colors hover:bg-[#f2faf3]"
-                >
-                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleResetSnake}
+                aria-label="Reiniciar recorrido de la serpiente"
+                title="Reiniciar recorrido"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#d1e7d4] bg-white text-[#2b5b39] transition-colors hover:bg-[#f2faf3] md:h-8 md:w-8"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             )}
 
-            <div className="flex flex-col items-end gap-0.5">
-              <p className="font-mono-ui whitespace-nowrap text-[10px] uppercase tracking-[0.08em] text-[#4c7256] sm:text-[11px]">
+            <div className="hidden flex-col items-end gap-0.5 md:flex">
+              <p className="font-mono-ui whitespace-nowrap text-[11px] uppercase tracking-[0.08em] text-[#4c7256]">
                 RECOGIDAS{" "}
-                <strong className="text-[15px] font-bold text-[var(--berry-deep)] sm:text-[16px]">
+                <strong className="text-[16px] font-bold text-[var(--berry-deep)]">
                   {collected.length}
                 </strong>{" "}
                 / {TECHNOLOGIES.length}
               </p>
-              <span className="hidden text-[11px] text-[#6d8a74] sm:inline">
+              <span className="text-[11px] text-[#4c7256]">
                 Toca un ícono para guiarla
               </span>
             </div>
           </div>
+        </div>
+
+        {/* Collected Tech Chips: Auto-height horizontal wrap rows (never overlapping) */}
+        <div className="mt-2.5 mb-3.5 flex min-h-[32px] w-full flex-wrap items-center gap-1.5 sm:gap-2">
+          {collected.length === 0 ? (
+            <span className="text-[12px] font-medium text-[#4e7457]">
+              Recorriendo el stack...
+            </span>
+          ) : (
+            collected.map((idx) => {
+              const tech = TECHNOLOGIES[idx];
+              return (
+                <span
+                  key={tech.name}
+                  className="animate-collected-pop inline-flex items-center gap-1 rounded-[9px] border border-[#cde8d1] bg-white px-2 py-1 text-[12px] font-semibold text-[var(--plum)] shadow-[0_2px_6px_rgba(28,87,45,0.06)] transition-transform hover:-translate-y-0.5"
+                >
+                  <span className="grid h-4 w-4 shrink-0 place-items-center sm:h-5 sm:w-5">
+                    <TechIcon tech={tech} />
+                  </span>
+                  <span>{tech.name}</span>
+                </span>
+              );
+            })
+          )}
         </div>
 
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
@@ -1478,6 +1453,20 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
             </g>
           </svg>
         </div>
+
+        {/* Mobile Counter cleanly below board: title -> chips -> board -> counter */}
+        <div className="mt-2.5 flex items-center justify-between gap-2 md:hidden">
+          <span className="text-[11.5px] text-[#4c7256]">
+            Toca un ícono para guiarla
+          </span>
+          <p className="font-mono-ui whitespace-nowrap text-[11px] uppercase tracking-[0.08em] text-[#4c7256]">
+            RECOGIDAS{" "}
+            <strong className="text-[15px] font-bold text-[var(--berry-deep)]">
+              {collected.length}
+            </strong>{" "}
+            / {TECHNOLOGIES.length}
+          </p>
+        </div>
       </div>
 
       {/* Unified Calm Editorial Stack Ledger with Frame 1 Matcha & Blush */}
@@ -1497,12 +1486,9 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
                 >
                   {group.title}
                 </h3>
-                <p className="mt-1 text-justify text-[12px] leading-relaxed text-[var(--muted-text)]">
-                  {group.subtitle}
-                </p>
               </div>
 
-              <div className="mt-3.5 flex flex-wrap gap-1.5">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {group.items.map((item) => (
                   <span
                     key={item}

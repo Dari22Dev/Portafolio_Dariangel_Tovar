@@ -4,7 +4,7 @@ export function AboutCapabilitiesSection() {
   return (
     <section
       id="sobre-mi"
-      className="scroll-mt-24 border-t border-[var(--border)] py-12 sm:py-14"
+      className="scroll-mt-24 border-t border-[var(--border)] py-10 sm:py-12"
       aria-labelledby="about-title"
     >
       <h2
@@ -13,7 +13,7 @@ export function AboutCapabilitiesSection() {
       >
         Sobre mí
       </h2>
-      <p className="max-w-[820px] text-justify text-[15.5px] leading-[1.85] text-[var(--muted-text)] sm:text-[16px]">
+      <p className="max-w-[820px] text-left text-[15.5px] leading-[1.85] text-[var(--muted-text)] sm:text-[16px]">
         Soy estudiante de Licenciatura en Informática y me oriento al
         desarrollo full stack, con un gran interés por el UI/UX y el diseño de
         interfaces. Actualmente estoy consolidando mi experiencia práctica a
@@ -23,60 +23,29 @@ export function AboutCapabilitiesSection() {
         disposición para seguir aprendiendo en cada etapa.
       </p>
 
-      {/* Borderless Editorial Split-Row Prototype (Airy, No Boxy Squares) */}
-      <div className="mt-10 border-t border-[var(--border)]">
+      {/* Compact 3-Column Capabilities Strip (No Bullets, WCAG AA Contrast) */}
+      <div className="mt-7 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-5 md:grid-cols-3 md:gap-6">
         {CAPABILITIES.map((cap, idx) => {
           const isMatcha = idx !== 1;
           return (
             <article
               key={cap.id}
-              className="group relative grid grid-cols-1 gap-4 border-b border-[var(--border)] py-6 pl-3 transition-colors duration-200 hover:bg-[#fff6fa]/65 sm:py-7 sm:pl-4 md:grid-cols-[0.95fr_1.45fr_0.85fr] md:items-start md:gap-8"
+              className="group relative border-l-2 border-transparent py-2 pl-3 text-left transition-colors hover:border-current"
+              style={{
+                color: isMatcha ? "var(--matcha-ink)" : "var(--rose-mid)",
+              }}
             >
-              {/* Subtle left indicator bar on hover */}
-              <span
-                className={`absolute top-4 bottom-4 left-0 w-[3px] rounded-full opacity-0 transition-opacity duration-200 group-hover:opacity-100 ${
-                  isMatcha ? "bg-[var(--matcha-ink)]" : "bg-[var(--rose-mid)]"
-                }`}
-                aria-hidden="true"
-              />
-
-              {/* Column 1: Numeral + Title */}
-              <div className="flex items-baseline gap-3">
-                <span
-                  className={`font-display text-[22px] font-bold leading-none ${
-                    isMatcha ? "text-[var(--matcha-mid)]" : "text-[var(--rose-soft)]"
-                  }`}
-                >
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-mono-ui text-[12px] font-bold tracking-[0.06em]">
                   {cap.index}
                 </span>
-                <h3
-                  className={`font-display text-[21px] font-bold leading-snug tracking-[-0.015em] transition-transform duration-200 group-hover:translate-x-1 ${
-                    isMatcha ? "text-[var(--matcha-ink)]" : "text-[var(--rose-mid)]"
-                  }`}
-                >
+                <h3 className="font-display text-[19px] font-bold leading-snug tracking-[-0.015em]">
                   {cap.title}
                 </h3>
               </div>
-
-              {/* Column 2: Justified Description */}
-              <p className="text-justify text-[14px] leading-[1.75] text-[var(--muted-text)]">
+              <p className="mt-1.5 text-left text-[13.5px] leading-relaxed text-[var(--muted-text)]">
                 {cap.description}
               </p>
-
-              {/* Column 3: Minimal Bullet Focus List (No Pills/Boxes) */}
-              <ul className="font-mono-ui space-y-1.5 text-[12px] text-[var(--plum)]">
-                {cap.tags.map((tag) => (
-                  <li key={tag} className="flex items-center gap-2.5">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        isMatcha ? "bg-[var(--matcha-ink)]" : "bg-[var(--rose-mid)]"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{tag}</span>
-                  </li>
-                ))}
-              </ul>
             </article>
           );
         })}
