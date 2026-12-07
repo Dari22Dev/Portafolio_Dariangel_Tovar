@@ -326,13 +326,13 @@ export function VendingMachineSection({
               <PeekingTabbyCat mood={catMood} />
             </div>
 
-            {/* Clean Rose-Mid + Matcha Cabinet Shell (fits comfortably in 1 desktop viewport) */}
-            <div className="relative z-[2] rounded-[24px] border-[2.5px] border-[var(--rose-mid)] bg-[#FFE9F2] p-3 pb-3.5 shadow-[0_8px_0_#B5356B,0_20px_42px_rgba(217,77,134,0.16),inset_0_3px_0_rgba(255,253,249,0.85)] sm:p-4 sm:pb-4">
+            {/* Clean Rose-Mid + Matcha Cabinet Shell (fits comfortably in 1 viewport on both mobile & desktop) */}
+            <div className="relative z-[2] rounded-[22px] border-[2.5px] border-[var(--rose-mid)] bg-[#FFE9F2] p-2.5 pb-3 shadow-[0_8px_0_#B5356B,0_20px_42px_rgba(217,77,134,0.16),inset_0_3px_0_rgba(255,253,249,0.85)] md:rounded-[24px] md:p-4 md:pb-4">
               {/* Compact Top Marquee Sign Plate */}
-              <div className="mb-2.5 flex items-center justify-between rounded-[13px] border-[2px] border-[var(--rose-soft)] bg-[#FFFDF9] px-3.5 py-1.5 shadow-[0_2px_0_rgba(217,77,134,0.12)]">
+              <div className="mb-2 flex items-center justify-between rounded-[12px] border-[2px] border-[var(--rose-soft)] bg-[#FFFDF9] px-3 py-1 shadow-[0_2px_0_rgba(217,77,134,0.12)] md:mb-2.5 md:rounded-[13px] md:px-3.5 md:py-1.5">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-[var(--matcha-ink)]" />
-                  <span className="text-[15px] font-extrabold tracking-[-0.03em] sm:text-[16.5px]">
+                  <span className="text-[14.5px] font-extrabold tracking-[-0.03em] md:text-[16.5px]">
                     <span className="text-[var(--rose-mid)]">michi</span>
                     <span className="text-[var(--matcha-ink)]">stack</span>
                   </span>
@@ -345,9 +345,9 @@ export function VendingMachineSection({
               </div>
 
               {/* Main Machine Body: Left Glass Vitrine + Right Console */}
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-[1.72fr_1fr] md:items-stretch">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-[1.72fr_1fr] md:items-stretch md:gap-3">
                 {/* LEFT: Clean Recessed Glass Vitrine */}
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-[16px] border-[2.5px] border-[var(--rose-soft)] bg-[#FFFDF9] p-2.5 pb-3 shadow-[inset_0_5px_12px_rgba(217,77,134,0.07)] sm:p-3">
+                <div className="relative flex flex-col justify-between overflow-hidden rounded-[14px] border-[2.5px] border-[var(--rose-soft)] bg-[#FFFDF9] p-2 pb-2 shadow-[inset_0_5px_12px_rgba(217,77,134,0.07)] md:rounded-[16px] md:p-3 md:pb-3">
                   {/* Soft top LED strip */}
                   <div
                     className="pointer-events-none absolute top-0 right-6 left-6 h-1 rounded-b-full bg-gradient-to-r from-transparent via-[#B5FFC3] to-transparent"
@@ -362,7 +362,7 @@ export function VendingMachineSection({
 
                   {/* Shelf A: Top 3 Projects */}
                   <div className="relative z-[2] pt-0.5">
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-1.5 md:gap-2">
                       {topShelf.map((project) => (
                         <CapsuleSlot
                           key={project.number}
@@ -381,8 +381,8 @@ export function VendingMachineSection({
                   </div>
 
                   {/* Shelf B: Bottom 2 Projects Centered */}
-                  <div className="relative z-[2] mt-2.5">
-                    <div className="mx-auto grid max-w-[68%] grid-cols-2 gap-2">
+                  <div className="relative z-[2] mt-1.5 md:mt-2.5">
+                    <div className="mx-auto grid max-w-[68%] grid-cols-2 gap-1.5 md:gap-2">
                       {bottomShelf.map((project) => (
                         <CapsuleSlot
                           key={project.number}
@@ -401,10 +401,10 @@ export function VendingMachineSection({
                   </div>
                 </div>
 
-                {/* RIGHT: Compact Rose & Matcha Control Console */}
-                <div className="flex flex-col justify-between gap-2.5 rounded-[16px] border-[2px] border-[var(--rose-soft)] bg-[#FFF8FB] p-3 shadow-[inset_0_2px_0_#FFFDF9]">
-                  {/* Forest-Matcha Digital OLED Display (no brown!) */}
-                  <div className="rounded-[11px] border-[2px] border-[var(--matcha-ink)] bg-[#1B3B27] px-3 py-2 shadow-[inset_0_3px_8px_rgba(0,0,0,0.35)]">
+                {/* RIGHT: Compact Rose & Matcha Control Console (on mobile: only INSERT COIN + RETIRAR/SACAR) */}
+                <div className="grid grid-cols-2 items-stretch gap-2 rounded-[14px] border-[2px] border-[var(--rose-soft)] bg-[#FFF8FB] p-2 shadow-[inset_0_2px_0_#FFFDF9] md:flex md:flex-col md:justify-between md:gap-2.5 md:rounded-[16px] md:p-3">
+                  {/* Forest-Matcha Digital OLED Display (PC/tablet only) */}
+                  <div className="hidden rounded-[11px] border-[2px] border-[var(--matcha-ink)] bg-[#1B3B27] px-3 py-2 shadow-[inset_0_3px_8px_rgba(0,0,0,0.35)] md:block">
                     <p className="font-mono-ui truncate text-[11.5px] font-medium text-[#B5FFC3]">
                       {dispenseStage === "coin"
                         ? "MONEDA INSERTADA ✓"
@@ -423,9 +423,9 @@ export function VendingMachineSection({
                     </p>
                   </div>
 
-                  {/* Compact 5-Key Keypad (01–05) */}
+                  {/* Compact 5-Key Keypad (01–05) — PC/tablet only */}
                   <div
-                    className="grid grid-cols-5 gap-1.5 md:grid-cols-3"
+                    className="hidden grid-cols-3 gap-1.5 md:grid"
                     role="group"
                     aria-label="Seleccionar proyecto"
                   >
@@ -535,7 +535,7 @@ export function VendingMachineSection({
                     type="button"
                     onClick={() => handleDispense()}
                     disabled={isBusy}
-                    className={`font-mono-ui flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[11px] border-[2px] text-[11.5px] font-bold tracking-[0.08em] text-white transition-all duration-150 hover:translate-y-[1px] active:translate-y-[3px] active:shadow-none disabled:cursor-wait disabled:opacity-90 ${
+                    className={`font-mono-ui flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[11px] border-[2px] text-[11.5px] font-bold tracking-[0.08em] text-white transition-all duration-150 hover:translate-y-[1px] active:translate-y-[3px] active:shadow-none disabled:cursor-wait disabled:opacity-90 md:h-[40px] md:min-h-0 md:gap-2 ${
                       coinInserted
                         ? "border-[#255431] bg-[var(--matcha-ink)] shadow-[0_3.5px_0_#255431] hover:bg-[#31683e]"
                         : "border-[#A12C5D] bg-[var(--rose-mid)] shadow-[0_3.5px_0_#8F2250] hover:bg-[#C53D75]"
@@ -557,8 +557,8 @@ export function VendingMachineSection({
               </div>
 
               {/* Compact Lower Delivery Bay (Deep Rose Chute + Soft Matcha Vent Grille) */}
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-[1.72fr_1fr] sm:items-center">
-                <div className="flex h-[42px] items-center justify-center rounded-[12px] border-[2px] border-[#8F2250] bg-[#9E2A5B] px-4 shadow-[inset_0_5px_10px_rgba(88,16,46,0.4)]">
+              <div className="mt-2 grid grid-cols-1 gap-2.5 md:mt-3 sm:grid-cols-[1.72fr_1fr] sm:items-center">
+                <div className="flex h-[34px] items-center justify-center rounded-[12px] border-[2px] border-[#8F2250] bg-[#9E2A5B] px-4 shadow-[inset_0_5px_10px_rgba(88,16,46,0.4)] md:h-[42px]">
                   <div
                     className={`flex h-[19px] w-[72%] items-center justify-center rounded-b-[8px] border border-[#FFD6E7]/70 bg-[#FCE1EC] shadow-xs transition-transform duration-300 ${
                       droppingNumber ? "animate-flap-swing" : ""
@@ -657,7 +657,7 @@ function CapsuleSlot({
         onDoubleClick={onDoubleClick}
         aria-label={`Seleccionar ${project.number}: ${project.name}`}
         aria-pressed={isSelected}
-        className={`group relative flex h-[108px] w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[12px] border-[2px] bg-[#FFFDF9] p-1.5 pt-2 text-[var(--plum)] transition-all duration-200 sm:h-[116px] sm:p-2 sm:pt-2.5 ${
+        className={`group relative flex h-[86px] w-full cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[11px] border-[2px] bg-[#FFFDF9] p-1 pt-1.5 text-[var(--plum)] transition-all duration-200 md:h-[116px] md:rounded-[12px] md:p-2 md:pt-2.5 ${
           isDropping ? "animate-capsule-drop" : ""
         } ${
           isSelected
@@ -690,7 +690,7 @@ function CapsuleSlot({
         </div>
 
         {project.iconImage ? (
-          <span className="relative z-[1] h-[44px] w-[44px] overflow-hidden rounded-[12px] border border-[#EEDCE3] shadow-[0_2px_6px_rgba(217,77,134,0.08)] transition-transform duration-200 group-hover:scale-105 sm:h-[48px] sm:w-[48px]">
+          <span className="relative z-[1] h-[34px] w-[34px] overflow-hidden rounded-[9px] border border-[#EEDCE3] shadow-[0_2px_6px_rgba(217,77,134,0.08)] transition-transform duration-200 group-hover:scale-105 md:h-[48px] md:w-[48px] md:rounded-[12px]">
             <Image
               src={project.iconImage}
               alt={`Ícono de ${project.name}`}
@@ -700,11 +700,11 @@ function CapsuleSlot({
             />
           </span>
         ) : (
-          <span className="relative z-[1] grid h-[44px] w-[44px] place-items-center rounded-[12px] border border-[#EEDCE3] bg-[#FFFAF7] transition-transform duration-200 group-hover:scale-105">
+          <span className="relative z-[1] grid h-[34px] w-[34px] place-items-center rounded-[9px] border border-[#EEDCE3] bg-[#FFFAF7] transition-transform duration-200 group-hover:scale-105 md:h-[44px] md:w-[44px] md:rounded-[12px]">
             <ProjectMiniArt
               type={project.visualType}
               accentColor={project.accentColor}
-              className="h-7 w-7"
+              className="h-6 w-6 md:h-7 md:w-7"
             />
           </span>
         )}

@@ -1029,7 +1029,7 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
           Herramientas y tecnologías
         </h2>
         <p className="max-w-[600px] text-left text-[15px] leading-[1.7] text-[var(--muted-text)] sm:text-[16px]">
-          Herramientas con las que trabajo.
+          Herramientas con las que trabajo:
         </p>
       </div>
 

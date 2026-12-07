@@ -223,7 +223,7 @@ export const STACK_GROUPS: StackGroup[] = [
   },
   {
     id: "database",
-    title: "Datos",
+    title: "Bases de datos",
     items: ["PostgreSQL", "Supabase", "SQLite / Room"],
   },
   {
