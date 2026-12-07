@@ -249,7 +249,7 @@ export const CAPABILITIES: CapabilityItem[] = [
   {
     id: "data",
     index: "03",
-    title: "Datos",
+    title: "Bases de datos",
     description: "Bases de datos relacionales y autenticación.",
   },
 ];
