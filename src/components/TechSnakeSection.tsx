@@ -1,6 +1,5 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -1012,28 +1011,6 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
     return () => window.cancelAnimationFrame(rafId);
   }, [reducedMotion]);
 
-  const handleResetSnake = useCallback(() => {
-    const eng = engineRef.current;
-    eng.remaining = TECHNOLOGIES.map((_, idx) => idx);
-    eng.collectedCount = 0;
-    eng.displayLength = BASE_LENGTH;
-    eng.preferredTarget = null;
-    eng.currentTarget = null;
-    eng.headCell = { ...INITIAL_SNAKE[0] };
-    eng.prevCell = { ...INITIAL_SNAKE[1] };
-    eng.trail = buildInitialTrail();
-    eng.pathPoints = [];
-    eng.pathIndex = 0;
-    eng.heading = 0;
-    eng.respawnTimer = 0;
-    eng.biteTimer = 0;
-    eng.tongueTimer = 0;
-    setCollected([]);
-    setRemaining([...eng.remaining]);
-    setPickupBurst(null);
-    setActiveTechIndex(null);
-  }, []);
-
   const lastCollected =
     collected.length > 0 ? TECHNOLOGIES[collected[collected.length - 1]] : null;
 
@@ -1057,7 +1034,7 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
       </div>
 
       <div className="rounded-[20px] border border-[var(--matcha)] bg-gradient-to-br from-[#fffdfb] via-[#f9fff9] to-[#f1fdf3] p-3 shadow-[0_12px_32px_rgba(28,87,45,0.06)] sm:p-5">
-        {/* Card Header: Title + discreet Reset button (+ desktop counter) */}
+        {/* Card Header: Title */}
         <div className="flex items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-[12.5px] font-bold text-[var(--forest)] sm:text-[13px]">
             <span
@@ -1066,33 +1043,6 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
             />
             Tecnologías recogidas
           </p>
-
-          <div className="flex shrink-0 items-center gap-2.5">
-            {!reducedMotion && (
-              <button
-                type="button"
-                onClick={handleResetSnake}
-                aria-label="Reiniciar recorrido de la serpiente"
-                title="Reiniciar recorrido"
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#d1e7d4] bg-white text-[#2b5b39] transition-colors hover:bg-[#f2faf3] md:h-8 md:w-8"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-
-            <div className="hidden flex-col items-end gap-0.5 md:flex">
-              <p className="font-mono-ui whitespace-nowrap text-[11px] uppercase tracking-[0.08em] text-[#4c7256]">
-                RECOGIDAS{" "}
-                <strong className="text-[16px] font-bold text-[var(--berry-deep)]">
-                  {collected.length}
-                </strong>{" "}
-                / {TECHNOLOGIES.length}
-              </p>
-              <span className="text-[11px] text-[#4c7256]">
-                Toca un ícono para guiarla
-              </span>
-            </div>
-          </div>
         </div>
 
         {/* Collected Tech Chips: Auto-height horizontal wrap rows (never overlapping) */}
@@ -1452,20 +1402,6 @@ export function TechSnakeSection({ isIntroActive = false }: TechSnakeSectionProp
               <circle cx="18.2" cy="2.2" r="1.0" fill="#6D3B3B" />
             </g>
           </svg>
-        </div>
-
-        {/* Mobile Counter cleanly below board: title -> chips -> board -> counter */}
-        <div className="mt-2.5 flex items-center justify-between gap-2 md:hidden">
-          <span className="text-[11.5px] text-[#4c7256]">
-            Toca un ícono para guiarla
-          </span>
-          <p className="font-mono-ui whitespace-nowrap text-[11px] uppercase tracking-[0.08em] text-[#4c7256]">
-            RECOGIDAS{" "}
-            <strong className="text-[15px] font-bold text-[var(--berry-deep)]">
-              {collected.length}
-            </strong>{" "}
-            / {TECHNOLOGIES.length}
-          </p>
         </div>
       </div>
 
