@@ -94,13 +94,8 @@ export class IntroSoundscape {
 
     const now = this.ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
-    this.masterGain.gain.setTargetAtTime(0.42, now, 0.35);
-
-    if (!this.nodesStarted) {
-      this.nodesStarted = true;
-      this.startForestBreeze();
-      this.startAmbientChimes();
-    }
+    this.masterGain.gain.setTargetAtTime(0.18, now, 0.15);
+    this.nodesStarted = true;
   }
 
   /**
@@ -272,10 +267,10 @@ export class IntroSoundscape {
     if (!this.enabled || this.destroyed) return;
     void this.start().then((ok) => {
       if (!ok) return;
-      this.playWarmNote(523.25, 0.16, 1.6, 0.0);
-      this.playWarmNote(659.25, 0.15, 1.8, 0.09);
-      this.playWarmNote(783.99, 0.14, 2.0, 0.18);
-      this.playWarmNote(1046.5, 0.11, 2.2, 0.28);
+      // Gentle C-major arpeggio harmonized with intro-forest.wav
+      this.playWarmNote(392.0, 0.1, 1.4, 0.0);
+      this.playWarmNote(523.25, 0.095, 1.5, 0.08);
+      this.playWarmNote(659.25, 0.085, 1.7, 0.16);
     });
   }
 
@@ -326,9 +321,10 @@ export class IntroSoundscape {
   public playDoorOpenChord() {
     this.stopFootsteps();
     if (!this.enabled || this.destroyed || !this.ctx || this.ctx.state !== "running") return;
-    const chord = [349.23, 440.0, 523.25, 698.46, 880.0];
+    // Soft C-major warm chord harmonized with intro-forest.wav (no key clash)
+    const chord = [261.63, 329.63, 392.0, 523.25];
     chord.forEach((freq, i) => {
-      this.playWarmNote(freq, 0.13, 2.8, i * 0.075);
+      this.playWarmNote(freq, 0.09, 2.2, i * 0.07);
     });
   }
 

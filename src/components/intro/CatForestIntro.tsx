@@ -32,14 +32,17 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const bgmFadeRef = useRef<number | null>(null);
 
-  const tryPlayBgm = useCallback(() => {
+  const tryPlayBgm = useCallback((): Promise<boolean> => {
     const el = bgmRef.current;
-    if (!el || !el.paused) return;
+    if (!el) return Promise.resolve(false);
     el.muted = false;
-    el.volume = 0.5;
-    void el.play().catch(() => {
-      // Blocked until user gesture; one-shot unlock listeners handle retry.
-    });
+    el.volume = 0.12;
+    el.loop = true;
+    if (!el.paused) return Promise.resolve(true);
+    return el
+      .play()
+      .then(() => true)
+      .catch(() => false);
   }, []);
 
   const fadeOutBgm = useCallback((durationMs = 520) => {
@@ -73,8 +76,9 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     phaseRef.current = phase;
   }, [phase]);
 
-  // Always-on looping intro music via native <audio> (volume 0.5, unmuted)
-  // Autoplay on mount; if blocked by browser policy, retry on first user gesture ({ once: true }).
+  // Always-on soft looping intro music via native <audio> (volume 0.22, unmuted).
+  // Attempts immediate playback on mount/refresh/replay; if blocked by browser autoplay policy,
+  // retries on user interaction until playback actually starts (handles iOS/Android/Desktop).
   useEffect(() => {
     const sound = new IntroSoundscape();
     audioRef.current = sound;
@@ -83,41 +87,62 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     if (el) {
       el.currentTime = 0;
       el.muted = false;
-      el.volume = 0.5;
+      el.volume = 0.12;
       el.loop = true;
     }
 
     const unlockEvents: (keyof WindowEventMap)[] = [
       "pointerdown",
+      "pointerup",
+      "click",
       "touchstart",
+      "touchend",
       "keydown",
     ];
-    let unlocked = false;
-    const onFirstGesture = () => {
-      if (unlocked) return;
-      unlocked = true;
+    let disposed = false;
+
+    const removeUnlockListeners = () => {
       for (const evt of unlockEvents) {
-        window.removeEventListener(evt, onFirstGesture, true);
+        window.removeEventListener(evt, attemptUnlock, true);
       }
-      tryPlayBgm();
     };
 
-    if (el) {
-      el.play().catch(() => {
+    const attemptUnlock = () => {
+      if (disposed) return;
+      void tryPlayBgm().then((started) => {
+        if (started) {
+          removeUnlockListeners();
+        }
+      });
+    };
+
+    const onCanPlay = () => {
+      if (disposed) return;
+      void tryPlayBgm().then((started) => {
+        if (started) {
+          removeUnlockListeners();
+        }
+      });
+    };
+
+    // Attempt autoplay right away on load/refresh
+    void tryPlayBgm().then((started) => {
+      if (!started && !disposed) {
         for (const evt of unlockEvents) {
-          window.addEventListener(evt, onFirstGesture, {
-            once: true,
+          window.addEventListener(evt, attemptUnlock, {
             capture: true,
             passive: true,
           });
         }
-      });
-    }
+      }
+    });
+
+    el?.addEventListener("canplay", onCanPlay, { once: true });
 
     return () => {
-      for (const evt of unlockEvents) {
-        window.removeEventListener(evt, onFirstGesture, true);
-      }
+      disposed = true;
+      removeUnlockListeners();
+      el?.removeEventListener("canplay", onCanPlay);
       if (bgmFadeRef.current !== null) {
         window.clearInterval(bgmFadeRef.current);
         bgmFadeRef.current = null;
@@ -351,11 +376,12 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
         } as CSSProperties
       }
     >
-      {/* Background looping audio (unmuted, volume 0.5, preload="auto") */}
+      {/* Background looping audio (unmuted, soft volume 0.12, autoPlay, preload="auto") */}
       <audio
         ref={bgmRef}
         src="/audio/intro-forest.wav"
         preload="auto"
+        autoPlay
         loop
         playsInline
         aria-hidden="true"
