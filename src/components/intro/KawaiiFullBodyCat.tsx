@@ -117,7 +117,7 @@ export function KawaiiFullBodyCat({
               draggable={false}
               decoding="async"
               loading="eager"
-              className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(74,43,41,0.12)] ${fadeTransition} ${
+              className={`pointer-events-none absolute inset-0 h-full w-full object-contain lg:drop-shadow-[0_6px_12px_rgba(74,43,41,0.12)] ${fadeTransition} ${
                 isActive ? "opacity-100" : "opacity-0"
               }`}
             />

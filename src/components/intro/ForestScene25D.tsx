@@ -5,6 +5,8 @@ import type { CSSProperties } from "react";
 interface ForestScene25DProps {
   doorOpen: boolean;
   zoomingThrough: boolean;
+  walking?: boolean;
+  isMobile?: boolean;
 }
 
 const FLOATING_PETALS = [
@@ -186,11 +188,17 @@ function KawaiiFlowerBush({
  * Uses symmetrical double doors swinging smoothly inward (rotateY) to reveal a warm #FFFDF9 portal
  * matching the exact portfolio background color for a seamless glide-through transition.
  */
-function CozyForestDoorway({ doorOpen }: { doorOpen: boolean }) {
+function CozyForestDoorway({
+  doorOpen,
+  isMobile = false,
+}: {
+  doorOpen: boolean;
+  isMobile?: boolean;
+}) {
   return (
     <div
-      className="relative h-[230px] w-[196px] sm:h-[275px] sm:w-[234px]"
-      style={{ perspective: "1000px" }}
+      className="relative h-[220px] w-[188px] sm:h-[275px] sm:w-[234px]"
+      style={isMobile ? undefined : { perspective: "1000px" }}
       aria-hidden="true"
     >
       {/* Subtle sunlit clearing aura behind the arch */}
@@ -241,13 +249,21 @@ function CozyForestDoorway({ doorOpen }: { doorOpen: boolean }) {
             }`}
           />
 
-          {/* Left Symmetrical Door Leaf (swings cleanly inward) */}
+          {/* Left Symmetrical Door Leaf (3D swing on PC, glitch-free slide on mobile) */}
           <div
-            className="relative z-[3] h-full w-1/2 origin-left border-r-[2.5px] border-[#4A2B29] bg-gradient-to-b from-[#FFF6EB] via-[#FFEBF2] to-[#FFD6E7] transition-transform duration-[950ms] ease-[cubic-bezier(0.22,0.88,0.3,1)]"
-            style={{
-              transformStyle: "preserve-3d",
-              transform: doorOpen ? "rotateY(-106deg)" : "rotateY(0deg)",
-            }}
+            className="relative z-[3] h-full w-1/2 origin-left border-r-[2.5px] border-[#4A2B29] bg-gradient-to-b from-[#FFF6EB] via-[#FFEBF2] to-[#FFD6E7] transition-transform duration-[680ms] ease-out lg:duration-[950ms] lg:ease-[cubic-bezier(0.22,0.88,0.3,1)]"
+            style={
+              isMobile
+                ? {
+                    transform: doorOpen
+                      ? "translate3d(-94%, 0, 0)"
+                      : "translate3d(0, 0, 0)",
+                  }
+                : {
+                    transformStyle: "preserve-3d",
+                    transform: doorOpen ? "rotateY(-106deg)" : "rotateY(0deg)",
+                  }
+            }
           >
             {/* Upper curved window pane */}
             <div className="mx-auto mt-6 h-[40%] w-[74%] rounded-tl-[64px] rounded-tr-[6px] rounded-b-[8px] border-[2.5px] border-[#4A2B29] bg-[#FFFDF9] shadow-inner" />
@@ -257,13 +273,21 @@ function CozyForestDoorway({ doorOpen }: { doorOpen: boolean }) {
             <span className="absolute top-[54%] right-2 h-3.5 w-3.5 rounded-full border-[2px] border-[#4A2B29] bg-[#F5A65B] shadow-[inset_1px_1px_0_#FFFDF9]" />
           </div>
 
-          {/* Right Symmetrical Door Leaf (swings cleanly inward) */}
+          {/* Right Symmetrical Door Leaf (3D swing on PC, glitch-free slide on mobile) */}
           <div
-            className="relative z-[3] h-full w-1/2 origin-right bg-gradient-to-b from-[#FFF6EB] via-[#FFEBF2] to-[#FFD6E7] transition-transform duration-[950ms] ease-[cubic-bezier(0.22,0.88,0.3,1)]"
-            style={{
-              transformStyle: "preserve-3d",
-              transform: doorOpen ? "rotateY(106deg)" : "rotateY(0deg)",
-            }}
+            className="relative z-[3] h-full w-1/2 origin-right bg-gradient-to-b from-[#FFF6EB] via-[#FFEBF2] to-[#FFD6E7] transition-transform duration-[680ms] ease-out lg:duration-[950ms] lg:ease-[cubic-bezier(0.22,0.88,0.3,1)]"
+            style={
+              isMobile
+                ? {
+                    transform: doorOpen
+                      ? "translate3d(94%, 0, 0)"
+                      : "translate3d(0, 0, 0)",
+                  }
+                : {
+                    transformStyle: "preserve-3d",
+                    transform: doorOpen ? "rotateY(106deg)" : "rotateY(0deg)",
+                  }
+            }
           >
             {/* Upper curved window pane */}
             <div className="mx-auto mt-6 h-[40%] w-[74%] rounded-tl-[6px] rounded-tr-[64px] rounded-b-[8px] border-[2.5px] border-[#4A2B29] bg-[#FFFDF9] shadow-inner" />
@@ -284,21 +308,35 @@ function CozyForestDoorway({ doorOpen }: { doorOpen: boolean }) {
 export function ForestScene25D({
   doorOpen,
   zoomingThrough,
+  walking = false,
+  isMobile = false,
 }: ForestScene25DProps) {
+  const mobileEntered = walking || zoomingThrough;
+
   return (
     <div
       className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform"
       style={
-        {
-          // Anchored directly to the exact doorway portal center so zooming glides cleanly inside
-          transformOrigin: "50% 47%",
-          transform: zoomingThrough
-            ? "translate3d(0, 0, 0) scale(3.15)"
-            : "translate3d(calc(var(--bob-x, 0px)), calc(var(--bob-y, 0px)), 0) rotate(calc(var(--bob-r, 0deg)))",
-          transition: zoomingThrough
-            ? "transform 1.1s cubic-bezier(0.36, 0.04, 0.22, 1)"
-            : "none",
-        } as CSSProperties
+        (isMobile
+          ? {
+              transformOrigin: "50% 47%",
+              transform: zoomingThrough
+                ? "translate3d(0, 0, 0) scale(1.36)"
+                : "translate3d(0, 0, 0) scale(1)",
+              transition: zoomingThrough
+                ? "transform 0.72s cubic-bezier(0.22, 0.8, 0.3, 1)"
+                : "none",
+            }
+          : {
+              // Anchored directly to the exact doorway portal center so zooming glides cleanly inside
+              transformOrigin: "50% 47%",
+              transform: zoomingThrough
+                ? "translate3d(0, 0, 0) scale(3.15)"
+                : "translate3d(calc(var(--bob-x, 0px)), calc(var(--bob-y, 0px)), 0) rotate(calc(var(--bob-r, 0deg)))",
+              transition: zoomingThrough
+                ? "transform 1.1s cubic-bezier(0.36, 0.04, 0.22, 1)"
+                : "none",
+            }) as CSSProperties
       }
       aria-hidden="true"
     >
@@ -488,30 +526,55 @@ export function ForestScene25D({
       {/* 5. Grounded Cozy Kawaii Doorway — emerges naturally from the sunlit clearing during the walk */}
       <div
         className="absolute bottom-[39dvh] left-1/2 z-[3]"
-        style={{
-          transformOrigin: "50% 92%",
-          transform:
-            "translate3d(calc(-50% + var(--px, 0) * -16px), calc(var(--py, 0) * -8px + (1 - var(--walk, 0)) * -18px), 0) scale(calc(0.32 + var(--walk, 0) * 0.72))",
-          opacity: "var(--door-opacity, 0)",
-        }}
+        style={
+          isMobile
+            ? {
+                transformOrigin: "50% 92%",
+                transform: mobileEntered
+                  ? "translate3d(-50%, 0, 0) scale(0.96)"
+                  : "translate3d(-50%, -12px, 0) scale(0.54)",
+                opacity: mobileEntered ? 1 : 0,
+                transition:
+                  "transform 1.45s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.9s ease-out",
+              }
+            : {
+                transformOrigin: "50% 92%",
+                transform:
+                  "translate3d(calc(-50% + var(--px, 0) * -16px), calc(var(--py, 0) * -8px + (1 - var(--walk, 0)) * -18px), 0) scale(calc(0.32 + var(--walk, 0) * 0.72))",
+                opacity: "var(--door-opacity, 0)",
+              }
+        }
       >
-        <CozyForestDoorway doorOpen={doorOpen} />
+        <CozyForestDoorway doorOpen={doorOpen} isMobile={isMobile} />
       </div>
 
       {/* 6. Mid-Depth Pine Layer (#4A7C59) — sweeps smoothly outward as you walk */}
       <div
         className="absolute inset-0 z-[4]"
-        style={{
-          transform:
-            "translate3d(calc(var(--px, 0) * -24px), calc(var(--py, 0) * -12px), 0)",
-        }}
+        style={
+          isMobile
+            ? undefined
+            : {
+                transform:
+                  "translate3d(calc(var(--px, 0) * -24px), calc(var(--py, 0) * -12px), 0)",
+              }
+        }
       >
         <div
           className="absolute bottom-[25%] -left-[3%] md:bottom-[24%] md:left-[10%]"
-          style={{
-            transform:
-              "translate3d(calc(var(--walk, 0) * -24vw), calc(var(--walk, 0) * 14vh), 0) scale(calc(1 + var(--walk, 0) * 0.95))",
-          }}
+          style={
+            isMobile
+              ? {
+                  transform: mobileEntered
+                    ? "translate3d(-18vw, 6vh, 0) scale(1.18)"
+                    : "translate3d(0, 0, 0) scale(1)",
+                  transition: "transform 1.5s ease-out",
+                }
+              : {
+                  transform:
+                    "translate3d(calc(var(--walk, 0) * -24vw), calc(var(--walk, 0) * 14vh), 0) scale(calc(1 + var(--walk, 0) * 0.95))",
+                }
+          }
         >
           <KawaiiPineTree
             fillMain="#4A7C59"
@@ -523,15 +586,24 @@ export function ForestScene25D({
           <KawaiiFlowerBush
             fillMain="#4A7C59"
             fillLight="#84B587"
-            className="absolute -right-6 -bottom-2 h-[44px] w-[76px] md:-right-10 md:h-[68px] md:w-[116px]"
+            className="absolute -right-6 -bottom-2 hidden h-[44px] w-[76px] lg:block md:-right-10 md:h-[68px] md:w-[116px]"
           />
         </div>
         <div
           className="absolute -right-[3%] bottom-[25%] md:right-[10%] md:bottom-[24%]"
-          style={{
-            transform:
-              "translate3d(calc(var(--walk, 0) * 24vw), calc(var(--walk, 0) * 14vh), 0) scale(calc(1 + var(--walk, 0) * 0.95))",
-          }}
+          style={
+            isMobile
+              ? {
+                  transform: mobileEntered
+                    ? "translate3d(18vw, 6vh, 0) scale(1.18)"
+                    : "translate3d(0, 0, 0) scale(1)",
+                  transition: "transform 1.5s ease-out",
+                }
+              : {
+                  transform:
+                    "translate3d(calc(var(--walk, 0) * 24vw), calc(var(--walk, 0) * 14vh), 0) scale(calc(1 + var(--walk, 0) * 0.95))",
+                }
+          }
         >
           <KawaiiPineTree
             fillMain="#4A7C59"
@@ -543,7 +615,7 @@ export function ForestScene25D({
           <KawaiiFlowerBush
             fillMain="#4A7C59"
             fillLight="#84B587"
-            className="absolute -bottom-2 -left-6 h-[44px] w-[76px] md:-left-10 md:h-[68px] md:w-[116px]"
+            className="absolute -bottom-2 -left-6 hidden h-[44px] w-[76px] lg:block md:-left-10 md:h-[68px] md:w-[116px]"
           />
         </div>
       </div>
@@ -551,18 +623,32 @@ export function ForestScene25D({
       {/* 7. Near-Depth Pine Layer (#244A36) — strong 2.5D forward parallax pass */}
       <div
         className="absolute inset-0 z-[5]"
-        style={{
-          transform:
-            "translate3d(calc(var(--px, 0) * -36px), calc(var(--py, 0) * -16px), 0)",
-        }}
+        style={
+          isMobile
+            ? undefined
+            : {
+                transform:
+                  "translate3d(calc(var(--px, 0) * -36px), calc(var(--py, 0) * -16px), 0)",
+              }
+        }
       >
         <div
           className="absolute bottom-[10%] -left-[12%] md:bottom-[8%] md:-left-[4%]"
-          style={{
-            transform:
-              "translate3d(calc(var(--walk, 0) * -38vw), calc(var(--walk, 0) * 24vh), 0) scale(calc(1 + var(--walk, 0) * 1.45))",
-            opacity: "var(--near-opacity, 1)",
-          }}
+          style={
+            isMobile
+              ? {
+                  transform: mobileEntered
+                    ? "translate3d(-32vw, 12vh, 0)"
+                    : "translate3d(0, 0, 0)",
+                  opacity: mobileEntered ? 0 : 1,
+                  transition: "transform 1.3s ease-out, opacity 0.95s ease-out",
+                }
+              : {
+                  transform:
+                    "translate3d(calc(var(--walk, 0) * -38vw), calc(var(--walk, 0) * 24vh), 0) scale(calc(1 + var(--walk, 0) * 1.45))",
+                  opacity: "var(--near-opacity, 1)",
+                }
+          }
         >
           <KawaiiPineTree
             fillMain="#244A36"
@@ -574,11 +660,21 @@ export function ForestScene25D({
         </div>
         <div
           className="absolute -right-[12%] bottom-[10%] md:-right-[4%] md:bottom-[8%]"
-          style={{
-            transform:
-              "translate3d(calc(var(--walk, 0) * 38vw), calc(var(--walk, 0) * 24vh), 0) scale(calc(1 + var(--walk, 0) * 1.45))",
-            opacity: "var(--near-opacity, 1)",
-          }}
+          style={
+            isMobile
+              ? {
+                  transform: mobileEntered
+                    ? "translate3d(32vw, 12vh, 0)"
+                    : "translate3d(0, 0, 0)",
+                  opacity: mobileEntered ? 0 : 1,
+                  transition: "transform 1.3s ease-out, opacity 0.95s ease-out",
+                }
+              : {
+                  transform:
+                    "translate3d(calc(var(--walk, 0) * 38vw), calc(var(--walk, 0) * 24vh), 0) scale(calc(1 + var(--walk, 0) * 1.45))",
+                  opacity: "var(--near-opacity, 1)",
+                }
+          }
         >
           <KawaiiPineTree
             fillMain="#244A36"
@@ -590,9 +686,9 @@ export function ForestScene25D({
         </div>
       </div>
 
-      {/* 8. Framing Foreground Dark Pine Boughs (#1B3829) for deep VR immersion */}
+      {/* 8. Framing Foreground Dark Pine Boughs (#1B3829) — Desktop only (reduces mobile GPU overdraw) */}
       <div
-        className="absolute inset-0 z-[8]"
+        className="absolute inset-0 z-[8] hidden lg:block"
         style={{
           transform:
             "translate3d(calc(var(--px, 0) * -48px), calc(var(--py, 0) * -20px), 0)",
@@ -632,19 +728,23 @@ export function ForestScene25D({
         </div>
       </div>
 
-      {/* 9. Floating Pastel Petals & Warm Cream Fireflies */}
+      {/* 9. Floating Pastel Petals & Warm Cream Fireflies (lightweight on mobile) */}
       <div
         className="absolute inset-0 z-[9]"
-        style={{
-          transform:
-            "translate3d(calc(var(--px, 0) * -28px), calc(var(--py, 0) * -14px), 0)",
-        }}
+        style={
+          isMobile
+            ? undefined
+            : {
+                transform:
+                  "translate3d(calc(var(--px, 0) * -28px), calc(var(--py, 0) * -14px), 0)",
+              }
+        }
       >
         {FLOATING_PETALS.map((p, idx) => (
           <span
             key={`petal-${idx}`}
             className={`intro-petal-drift absolute rounded-tl-[70%] rounded-tr-[30%] rounded-br-[70%] rounded-bl-[30%] ${
-              idx >= 3 ? "hidden md:block" : ""
+              idx >= 2 ? "hidden lg:block" : ""
             }`}
             style={{
               left: p.left,
@@ -654,16 +754,14 @@ export function ForestScene25D({
               backgroundColor: p.color,
               animationDelay: p.delay,
               animationDuration: p.dur,
-              boxShadow: "0 0 8px rgba(255, 214, 231, 0.7)",
+              boxShadow: isMobile ? undefined : "0 0 8px rgba(255, 214, 231, 0.7)",
             }}
           />
         ))}
         {FIREFLIES.map((f, idx) => (
           <span
             key={`firefly-${idx}`}
-            className={`intro-firefly absolute rounded-full bg-[#FFFDF9] ${
-              idx >= 3 ? "hidden md:block" : ""
-            }`}
+            className="intro-firefly absolute hidden rounded-full bg-[#FFFDF9] lg:block"
             style={{
               left: f.left,
               top: f.top,

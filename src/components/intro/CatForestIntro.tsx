@@ -22,6 +22,7 @@ function easeWalkProgress(t: number): number {
 export function CatForestIntro({ onComplete }: CatForestIntroProps) {
   const [phase, setPhase] = useState<IntroPhase>("encounter");
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isMobileDevice, setIsMobileDevice] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const phaseRef = useRef<IntroPhase>("encounter");
@@ -130,13 +131,21 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     };
   }, [tryPlayBgm]);
 
-  // Detect prefers-reduced-motion
+  // Detect prefers-reduced-motion & non-PC/mobile devices (<1024px or coarse pointer)
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(mq.matches);
+    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqMobile = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
+    const sync = () => {
+      setReducedMotion(mqMotion.matches);
+      setIsMobileDevice(mqMobile.matches);
+    };
     sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    mqMotion.addEventListener("change", sync);
+    mqMobile.addEventListener("change", sync);
+    return () => {
+      mqMotion.removeEventListener("change", sync);
+      mqMobile.removeEventListener("change", sync);
+    };
   }, []);
 
   // Lock body scroll cleanly while intro overlay is mounted
@@ -197,8 +206,8 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     walkStartRef.current = performance.now();
     setPhase("walking");
 
-    const walkDurationMs = reducedMotion ? 1050 : 2850;
-    const openDurationMs = reducedMotion ? 520 : 1120;
+    const walkDurationMs = reducedMotion ? 1050 : isMobileDevice ? 1650 : 2850;
+    const openDurationMs = reducedMotion ? 520 : isMobileDevice ? 740 : 1120;
 
     if (audioRef.current?.isEnabled()) {
       audioRef.current.playFollowSparkle();
@@ -215,12 +224,12 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
     }, walkDurationMs);
 
     timersRef.current.push(toOpenId);
-  }, [finishIntro, reducedMotion, tryPlayBgm]);
+  }, [finishIntro, isMobileDevice, reducedMotion, tryPlayBgm]);
 
-  // 60 FPS GPU-accelerated Parallax (Desktop mouse + Mobile gyroscope/ambient) & Walk Head-Bobbing
+  // 60 FPS GPU-accelerated Parallax & Walk Head-Bobbing (PC only; mobile uses pure CSS compositor transitions)
   useEffect(() => {
     const el = stageRef.current;
-    if (!el) return;
+    if (!el || isMobileDevice) return;
 
     let targetPx = 0;
     let targetPy = 0;
@@ -306,7 +315,7 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("deviceorientation", onDeviceOrientation);
     };
-  }, [reducedMotion]);
+  }, [isMobileDevice, reducedMotion]);
 
   const catPose: CatIntroPose =
     phase === "encounter"
@@ -353,14 +362,19 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
       />
 
       {/* 2.5D Pine Forest + Grounded Storybook Double-Door Stage */}
-      <ForestScene25D doorOpen={isDoorOpen} zoomingThrough={isDoorOpen} />
+      <ForestScene25D
+        doorOpen={isDoorOpen}
+        zoomingThrough={isDoorOpen}
+        walking={phase === "walking"}
+        isMobile={isMobileDevice}
+      />
 
       {/* Top-Right Discreet "Saltar intro" Button */}
       <div className="absolute top-4 right-4 z-30 flex items-center sm:top-6 sm:right-6">
         <button
           type="button"
           onClick={finishIntro}
-          className="group inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#F699A8]/80 bg-[#FFFDF9]/90 px-4 py-2 text-[12.5px] font-semibold text-[#4A2B29] shadow-[0_6px_18px_rgba(27,56,41,0.16)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#9B1B56] hover:bg-[#FFFDF9] hover:text-[#9B1B56]"
+          className="group inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#F699A8]/80 bg-[#FFFDF9]/95 px-4 py-2 text-[12.5px] font-semibold text-[#4A2B29] shadow-[0_6px_18px_rgba(27,56,41,0.16)] transition-all hover:-translate-y-0.5 hover:border-[#9B1B56] hover:bg-[#FFFDF9] hover:text-[#9B1B56] lg:bg-[#FFFDF9]/90 lg:backdrop-blur-md"
         >
           <span>Saltar intro</span>
           <FastForward
@@ -373,18 +387,35 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
       {/* Center Character Layer: Full-Body Custom-Illustrated Orange Tabby Cat */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-[23dvh] z-20 flex flex-col items-center justify-end will-change-transform"
-        style={{
-          transformOrigin: "bottom center",
-          transform: isDoorOpen
-            ? "translate3d(calc(var(--px, 0) * -8px), -12dvh, 0) scale(0.74)"
-            : phase === "walking"
-              ? "translate3d(calc(var(--px, 0) * -14px + var(--bob-x, 0px) * 0.35), calc(var(--py, 0) * -6px - var(--walk, 0) * 12dvh), 0) scale(calc(0.96 - var(--walk, 0) * 0.22))"
-              : "translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -8px), 0)",
-          opacity: isDoorOpen ? 0 : 1,
-          transition: isDoorOpen
-            ? "transform 0.55s ease-out, opacity 0.48s ease-out 0.12s"
-            : "none",
-        }}
+        style={
+          isMobileDevice
+            ? {
+                transformOrigin: "bottom center",
+                transform: isDoorOpen
+                  ? "translate3d(0, -13dvh, 0) scale(0.70)"
+                  : phase === "walking"
+                    ? "translate3d(0, -12dvh, 0) scale(0.74)"
+                    : "translate3d(0, 0, 0) scale(1)",
+                opacity: isDoorOpen ? 0 : 1,
+                transition: isDoorOpen
+                  ? "transform 0.45s ease-out, opacity 0.36s ease-out"
+                  : phase === "walking"
+                    ? "transform 1.55s cubic-bezier(0.25, 0.46, 0.45, 0.94)"
+                    : "none",
+              }
+            : {
+                transformOrigin: "bottom center",
+                transform: isDoorOpen
+                  ? "translate3d(calc(var(--px, 0) * -8px), -12dvh, 0) scale(0.74)"
+                  : phase === "walking"
+                    ? "translate3d(calc(var(--px, 0) * -14px + var(--bob-x, 0px) * 0.35), calc(var(--py, 0) * -6px - var(--walk, 0) * 12dvh), 0) scale(calc(0.96 - var(--walk, 0) * 0.22))"
+                    : "translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -8px), 0)",
+                opacity: isDoorOpen ? 0 : 1,
+                transition: isDoorOpen
+                  ? "transform 0.55s ease-out, opacity 0.48s ease-out 0.12s"
+                  : "none",
+              }
+        }
       >
         {/* Subtle Invitation Speech Bubble */}
         {phase === "invite" && (
@@ -423,8 +454,8 @@ export function CatForestIntro({ onComplete }: CatForestIntroProps) {
 
       {/* Clean Seamless Cream Portal Light matching exact portfolio background (#FFFDF9) */}
       <div
-        className={`pointer-events-none absolute inset-0 z-[25] bg-[radial-gradient(circle_at_50%_47%,#FFFDF9_0%,#FFFDF9_55%,#FFF6EB_100%)] transition-opacity duration-[780ms] ease-in-out ${
-          isDoorOpen ? "opacity-100 delay-[340ms]" : "opacity-0 delay-0"
+        className={`pointer-events-none absolute inset-0 z-[25] bg-[radial-gradient(circle_at_50%_47%,#FFFDF9_0%,#FFFDF9_55%,#FFF6EB_100%)] transition-opacity duration-[560ms] ease-in-out lg:duration-[780ms] ${
+          isDoorOpen ? "opacity-100 delay-[180ms] lg:delay-[340ms]" : "opacity-0 delay-0"
         }`}
         aria-hidden="true"
       />
